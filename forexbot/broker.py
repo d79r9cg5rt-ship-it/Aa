@@ -15,6 +15,7 @@ class Position:
     side: Side
     volume: float
     price_open: float
+    profit: float = 0.0   # anlik kar/zarar (hesap para biriminde)
 
 
 @dataclass

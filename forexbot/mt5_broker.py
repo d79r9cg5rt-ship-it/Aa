@@ -102,7 +102,7 @@ class MT5Broker:
         for p in mt5.positions_get(symbol=symbol) or ():
             if p.magic == magic:
                 side: Side = "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL"
-                return Position(p.ticket, side, p.volume, p.price_open)
+                return Position(p.ticket, side, p.volume, p.price_open, float(p.profit))
         return None
 
     # --- emirler ---

@@ -38,6 +38,10 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--semboller", default="EURUSD,GBPUSD,USDJPY,AUDUSD,XAUUSD")
     a.add_argument("--uygula", action="store_true",
                    help="testi gecen kombinasyonlari ayarlar.json'a portfoy olarak yaz")
+    h = sub.add_parser("hizli-test", help="kucuk lotla art arda islem acip kara gecince kapat (demo)")
+    h.add_argument("--adet", type=int, default=10)
+    h.add_argument("--sembol", default="EURUSD")
+    h.add_argument("--zaman-asimi", type=int, default=600, help="saniye; kara gecmezse kapat")
     args = p.parse_args(argv)
 
     logging.basicConfig(
@@ -64,7 +68,13 @@ def main(argv: list[str] | None = None) -> int:
         logging.error("%s", e)
         return 2  # baslat.bat bunu gorunce yeniden denemez
     try:
-        if args.komut == "arastir":
+        if args.komut == "hizli-test":
+            from .quicktest import TEST_MAGIC_OFFSET, run_quick_test, summary
+            res = run_quick_test(broker, args.sembol.upper(), args.adet,
+                                 cfg.magic + TEST_MAGIC_OFFSET, args.zaman_asimi)
+            print()
+            print(summary(res))
+        elif args.komut == "arastir":
             from dataclasses import replace
             from .config import TIMEFRAME_MINUTES
             from .research import TYPICAL_SPREAD, evaluate, format_table
