@@ -42,6 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--adet", type=int, default=10)
     h.add_argument("--sembol", default="EURUSD")
     h.add_argument("--zaman-asimi", type=int, default=600, help="saniye; kara gecmezse kapat")
+    o = sub.add_parser("islem-ac", help="stratejinin son sinyali yonunde hemen tek islem ac (demo)")
+    o.add_argument("--risk", type=float, default=0.30, help="bakiyenin kesri, orn 0.30 = %%30")
     args = p.parse_args(argv)
 
     logging.basicConfig(
@@ -68,7 +70,10 @@ def main(argv: list[str] | None = None) -> int:
         logging.error("%s", e)
         return 2  # baslat.bat bunu gorunce yeniden denemez
     try:
-        if args.komut == "hizli-test":
+        if args.komut == "islem-ac":
+            from .oneshot import open_one
+            print(open_one(broker, cfg.entries()[0], args.risk))
+        elif args.komut == "hizli-test":
             from .quicktest import TEST_MAGIC_OFFSET, run_quick_test, summary
             res = run_quick_test(broker, args.sembol.upper(), args.adet,
                                  cfg.magic + TEST_MAGIC_OFFSET, args.zaman_asimi)

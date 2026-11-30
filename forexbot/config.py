@@ -26,6 +26,8 @@ class Config:
     stop_file: str = "STOP"        # bu dosya varsa bot durur
     state_file: str = "durum.json" # yeniden baslamada hatirlanacak durum
     bars: int = 300
+    # true yapilirsa (sadece demo) islem basina %50'ye, gunluk limit %100'e kadar izin verilir
+    yuksek_risk: bool = False
     # Bos degilse bot bu listedeki her kombinasyonda ayni anda islem yapar.
     # Ornek: [{"symbol": "XAUUSD", "strategy": "donchian", "timeframe": "H4"}]
     portfolio: list = field(default_factory=list)
@@ -74,10 +76,12 @@ class Config:
             raise ValueError(f"timeframe su degerlerden biri olmali: {', '.join(TIMEFRAME_MINUTES)}")
         if self.ema_fast >= self.ema_slow:
             raise ValueError("ema_fast, ema_slow'dan kucuk olmali")
-        if not 0 < self.risk_per_trade <= 0.02:
-            raise ValueError("risk_per_trade 0 ile 0.02 (%2) arasinda olmali")
-        if not 0 < self.max_daily_loss <= 0.10:
-            raise ValueError("max_daily_loss 0 ile 0.10 (%10) arasinda olmali")
+        max_risk, max_daily = (0.50, 1.0) if self.yuksek_risk else (0.02, 0.10)
+        if not 0 < self.risk_per_trade <= max_risk:
+            raise ValueError(f"risk_per_trade 0 ile {max_risk} arasinda olmali"
+                             + ("" if self.yuksek_risk else " (daha yuksegi icin yuksek_risk: true)"))
+        if not 0 < self.max_daily_loss <= max_daily:
+            raise ValueError(f"max_daily_loss 0 ile {max_daily} arasinda olmali")
         if self.sl_atr <= 0 or self.tp_atr <= 0:
             raise ValueError("sl_atr ve tp_atr pozitif olmali")
 
