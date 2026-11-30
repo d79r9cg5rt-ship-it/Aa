@@ -180,6 +180,8 @@ figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: v
 .submit { justify-self: start; min-height: 52px; padding: 14px 28px; border: 0; border-radius: 999px; background: var(--red); color: #fff; font: 600 16px var(--sc-font-text); cursor: pointer; transition: background .16s var(--sc-ease-out), transform .12s var(--sc-ease-out); }
 .submit:hover { background: var(--red-deep); }
 .submit:active { transform: scale(.97); }
+.submit:disabled { opacity: .6; cursor: default; }
+.chk a { color: var(--sc-accent); }
 .out:empty { display: none; }
 .out { background: rgba(255,255,255,.06); border: 1px solid var(--sc-hairline); border-radius: 6px; padding: 16px; font-size: 15px; line-height: 1.55; }
 .out pre { white-space: pre-wrap; font: 14px/1.5 var(--sc-font-text); margin: 10px 0; color: var(--sc-ink-soft); }
@@ -189,6 +191,8 @@ figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: v
 .imprint a { text-decoration: none; }
 
 /* ===== the passport (signature) ===== */
+.pp { pointer-events: none; }
+.pp.docked .pp__jump, .pp.landed .pp__next { pointer-events: auto; }
 .pp { position: fixed; z-index: 65; right: 28px; bottom: 28px; width: var(--pp-w); transform-origin: 0 0; will-change: transform; }
 .pp__book { background: #fdfdfb; color: #12213a; border-radius: 10px 14px 14px 10px; padding: 18px 18px 16px; box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 2px 4px hsl(218 45% 14% / .14), 0 18px 40px -8px hsl(218 45% 14% / .32), 0 40px 80px -30px hsl(218 45% 14% / .35); position: relative; background-image: repeating-linear-gradient(135deg, rgba(15,35,64,.025) 0 2px, transparent 2px 9px); }
 .pp__book::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; border-radius: 10px 0 0 10px; background: linear-gradient(90deg, rgba(15,35,64,.18), rgba(15,35,64,0)); }
@@ -208,7 +212,6 @@ figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: v
 .pp.full .pp__next { opacity: 1; }
 .pp a.pp__jump { position: absolute; inset: 0; border-radius: 10px; }
 .pp:not(.docked) a.pp__jump { display: none; }
-.pp.docked .pp__next { pointer-events: none; }
 .pp-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* layout breakpoints */
@@ -397,7 +400,8 @@ figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: v
           <label><input type="radio" name="bolum" value="Karar vermedim"><span>Karar vermedim</span></label>
         </div>
       </fieldset>
-      <label class="chk"><input type="checkbox" name="onay"><span>Bilgilerimin başvurumla ilgili iletişim için kullanılmasını kabul ediyorum.</span></label>
+      <label class="chk"><input type="checkbox" name="onay"><span>Bilgilerimin başvurumla ilgili iletişim için kullanılmasını kabul ediyorum. <a href="kvkk.html">Aydınlatma metni</a></span></label>
+      <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Web sitesi<input type="text" name="web" tabindex="-1" autocomplete="off"></label></div>
       <button class="submit" type="submit">Ön kayıt</button>
       <div class="out" id="out" role="status" aria-live="polite"></div>
     </form>
@@ -495,6 +499,7 @@ figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: v
     if (tB > 0) { x += (b.left - x) * tB; y += (b.top - y) * tB; s += (sB - s) * tB; rot = 3 * tB; }
     pp.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
     pp.classList.toggle('docked', tA < 0.5 && tB < 0.5 && tM < 0.5);
+    pp.classList.toggle('landed', tB > 0.97);
     // phones: the docked passport only stays out during the peak chapter, so it never sits on body copy
     let vis = 1;
     if (mobile) { const r = peak.getBoundingClientRect(); const inPeak = clamp(Math.min((vh - r.top) / (vh * 0.3), (r.bottom - vh * 0.2) / (vh * 0.3))); vis = Math.max(tA, tB, inPeak); }
@@ -552,7 +557,8 @@ figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: v
   // ---------- pre-registration: validate, then hand the text to mail or clipboard ----------
   const form = document.getElementById('form'), out = document.getElementById('out');
   const MAIL = '99955396@meb.k12.tr';
-  form.addEventListener('submit', e => {
+  const submitBtn = form.querySelector('.submit');
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     let ok = true;
     const mark = (el, bad) => { el.classList.toggle('bad', bad); if (bad) ok = false; };
@@ -562,7 +568,17 @@ figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: v
     mark(document.getElementById('seg'), !form.querySelector('[name=bolum]:checked'));
     mark(form.onay, !form.onay.checked);
     if (!ok) { out.textContent = 'Lütfen işaretli alanları tamamlayın.'; return; }
-    const d = Object.fromEntries(new FormData(form));
+    const fd = new FormData(form); const d = Object.fromEntries(fd);
+    // 1) the school's server: basvuru.php mails it directly
+    submitBtn.disabled = true; submitBtn.textContent = 'Gönderiliyor';
+    try {
+      const r = await fetch('basvuru.php', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      const j = r.headers.get('content-type')?.includes('json') ? await r.json() : null;
+      if (r.ok && j && j.ok) { out.innerHTML = '<strong>Başvurunuz okula iletildi.</strong> En kısa sürede sizi arayacağız.'; form.reset(); submitBtn.textContent = 'Gönderildi'; return; }
+      if (j && r.status === 429) { out.textContent = j.hata; submitBtn.disabled = false; submitBtn.textContent = 'Ön kayıt'; return; }
+    } catch (_) { /* no server here: fall back below */ }
+    submitBtn.disabled = false; submitBtn.textContent = 'Ön kayıt';
+    // 2) fallback: prepare the text for mail or clipboard, and say plainly it is not sent
     const text = [`Öğrenci: ${d.ogrenci}`, `Veli: ${d.veli}`, `Telefon: ${d.telefon}`, `Okulu / sınıfı: ${d.okul || '-'}`, `Bölüm: ${d.bolum}`].join('\n');
     const href = `mailto:${MAIL}?subject=${encodeURIComponent('Ön kayıt: ' + d.ogrenci)}&body=${encodeURIComponent(text)}`;
     out.innerHTML = `<strong>Başvurunuz hazır, henüz gönderilmedi.</strong> Okula ulaşması için e-posta ile gönderin ya da 0242 426 25 07'yi arayın.<pre></pre><div class="acts"><a href="${href}">E-posta ile gönder</a><button type="button" data-copy>Metni kopyala</button></div>`;
