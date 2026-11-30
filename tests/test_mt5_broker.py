@@ -88,3 +88,12 @@ def test_no_order_when_market_closed(monkeypatch):
     m.symbol_info_tick = lambda s: NS(ask=0.0, bid=0.0)
     assert not b.open("XAUUSD", "SELL", 1.0, 3700, 3500, 7)
     assert m.sent == []
+
+
+def test_rejection_reason_is_logged_in_turkish(monkeypatch, caplog):
+    m = fake_mt5()
+    monkeypatch.setattr(mt5_broker, "mt5", m)
+    b = MT5Broker()
+    m.order_send = lambda req: NS(retcode=10021)
+    assert not b.open("XAUUSD", "SELL", 1.0, 3700, 3500, 7)
+    assert "FIYAT YOK" in caplog.text

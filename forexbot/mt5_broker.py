@@ -22,6 +22,23 @@ except ImportError:  # Linux/Mac'te paket yok
 from .config import TIMEFRAME_MINUTES as TIMEFRAMES
 
 
+# MT5 islem sunucusu donus kodlari (en sik gorulenler)
+RETCODE_TR = {
+    10004: "fiyat degisti (requote), tekrar denenecek",
+    10006: "emir reddedildi",
+    10013: "gecersiz emir",
+    10014: "gecersiz lot",
+    10015: "gecersiz fiyat",
+    10016: "gecersiz stop-loss/take-profit (fiyata cok yakin olabilir)",
+    10017: "bu hesapta islem kapali",
+    10018: "PIYASA KAPALI",
+    10019: "TEMINAT (bakiye) YETERSIZ",
+    10021: "FIYAT YOK - piyasa kapali (altin her gece ~1 saat kapanir; hafta sonu da kapali)",
+    10027: "MT5'te Algo Trading kapali",
+    10030: "desteklenmeyen emir doldurma tipi",
+}
+
+
 class DemoOnlyError(RuntimeError):
     pass
 
@@ -117,7 +134,10 @@ class MT5Broker:
     def _send(self, request: dict) -> bool:
         result = mt5.order_send(request)
         if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
-            log.error("Emir reddedildi: %s / %s", result, mt5.last_error())
+            code = getattr(result, "retcode", None)
+            reason = RETCODE_TR.get(code, "bilinmeyen sebep")
+            log.error("Emir reddedildi (kod %s: %s). Ayrinti: %s / %s",
+                      code, reason, result, mt5.last_error())
             return False
         log.info("Emir tamam: ticket=%s fiyat=%s", result.order, result.price)
         return True
