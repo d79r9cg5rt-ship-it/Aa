@@ -20,6 +20,7 @@ class Config:
     poll_seconds: int = 30
     magic: int = 202611            # botun emirlerini ayirt etmek icin
     stop_file: str = "STOP"        # bu dosya varsa bot durur
+    state_file: str = "durum.json" # yeniden baslamada hatirlanacak durum
     bars: int = 300
 
     @classmethod

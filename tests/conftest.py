@@ -18,3 +18,9 @@ def make_bars(closes, start="2026-01-01", freq="h"):
 @pytest.fixture
 def bars_factory():
     return make_bars
+
+
+@pytest.fixture(autouse=True)
+def _isolated_cwd(tmp_path, monkeypatch):
+    """Bot durum.json/STOP dosyalarini depoya degil gecici klasore yazsin."""
+    monkeypatch.chdir(tmp_path)

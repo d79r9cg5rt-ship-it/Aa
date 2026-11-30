@@ -48,3 +48,12 @@ class DailyLossGuard:
         if equity <= self._start_equity * (1 - self.max_daily_loss):
             self.tripped = True
         return not self.tripped
+
+    def to_dict(self) -> dict:
+        return {"day": self._day.isoformat() if self._day else None,
+                "start_equity": self._start_equity, "tripped": self.tripped}
+
+    def restore(self, d: dict) -> None:
+        self._day = date.fromisoformat(d["day"]) if d.get("day") else None
+        self._start_equity = float(d.get("start_equity", 0.0))
+        self.tripped = bool(d.get("tripped", False))

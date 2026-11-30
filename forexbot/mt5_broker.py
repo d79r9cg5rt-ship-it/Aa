@@ -32,15 +32,20 @@ class MT5Broker:
             raise RuntimeError(
                 "MetaTrader5 paketi yok. Windows'ta: pip install MetaTrader5"
             )
-        kwargs = {}
+        self._kwargs: dict = {}
+        if os.environ.get("MT5_PATH"):  # terminal64.exe yolu (opsiyonel)
+            self._kwargs["path"] = os.environ["MT5_PATH"]
         if os.environ.get("MT5_LOGIN"):
-            kwargs = {
-                "login": int(os.environ["MT5_LOGIN"]),
-                "password": os.environ.get("MT5_PASSWORD", ""),
-                "server": os.environ.get("MT5_SERVER", ""),
-            }
-        if not mt5.initialize(**kwargs):
-            raise RuntimeError(f"MT5'e baglanilamadi: {mt5.last_error()}")
+            self._kwargs.update(
+                login=int(os.environ["MT5_LOGIN"]),
+                password=os.environ.get("MT5_PASSWORD", ""),
+                server=os.environ.get("MT5_SERVER", ""),
+            )
+        self._connect()
+
+    def _connect(self) -> None:
+        if not mt5.initialize(**self._kwargs):
+            raise RuntimeError(f"MT5'e baglanilamadi: {mt5.last_error()}. MT5 acik mi?")
         info = mt5.account_info()
         if info is None:
             raise RuntimeError("Hesap bilgisi alinamadi. MT5'te giris yaptin mi?")
@@ -51,6 +56,19 @@ class MT5Broker:
             )
         log.info("Demo hesaba baglanildi: %s (%s) bakiye=%.2f %s",
                  info.login, info.server, info.balance, info.currency)
+
+    def reconnect(self) -> None:
+        log.warning("MT5'e yeniden baglaniliyor...")
+        mt5.shutdown()
+        self._connect()
+
+    def trading_allowed(self) -> bool:
+        term, acc = mt5.terminal_info(), mt5.account_info()
+        if term is None or acc is None:
+            raise RuntimeError(f"MT5 baglantisi yok: {mt5.last_error()}")
+        if acc.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
+            raise DemoOnlyError("Hesap DEMO degil! Bot durduruluyor.")
+        return bool(term.trade_allowed and acc.trade_allowed)
 
     # --- veri ---
     def closed_bars(self, symbol: str, timeframe: str, count: int) -> pd.DataFrame:

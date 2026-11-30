@@ -19,43 +19,65 @@ EUR/USD üzerinde otomatik işlem yapan basit bir bot. **Sadece demo hesapta ça
 
 Bot sadece **kapanmış mumlara** bakar ve her mumda en fazla bir kez karar verir.
 
-## Kurulum (Windows)
+## Kurulum: Windows sunucu (VPS) + iPad
 
-MetaTrader 5'in Python bağlantısı sadece Windows'ta çalışır.
+Bilgisayar gerekmez. Bot kiralık bir Windows sunucuda 7/24 çalışır, sen iPad'den bağlanıp kontrol edersin.
 
-1. **MetaTrader 5'i kur.** SPK lisanslı bir aracı kurumun sitesinden indir ve bir **demo hesap** aç.
-2. MT5'te demo hesabına giriş yap. `Araçlar → Seçenekler → Uzman Danışmanlar` menüsünden **"Algoritmik işlemlere izin ver"** seçeneğini işaretle. Üst menüdeki **Algo Trading** düğmesi de yeşil olmalı.
-3. [Python 3.11+](https://www.python.org/downloads/) kur. Kurarken "Add to PATH" kutusunu işaretle.
-4. Bu klasörde bir komut satırı aç ve şunu çalıştır:
-   ```
-   pip install -r requirements.txt
-   ```
+### 1. Demo hesap aç
+SPK lisanslı bir aracı kurumda **MetaTrader 5 demo hesabı** aç. Kurumun listede olduğunu SPK'nın sitesindeki yetkili kuruluşlar sayfasından kontrol et. Giriş numarasını, şifreyi ve sunucu adını not al.
 
-## Kullanım
+> Aracı kuruma **ücretsiz VPS** verip vermediğini sor. Bazı kurumlar MT5 kullanıcılarına ücretsiz sunucu veriyor.
 
-Komutların hepsi MT5 açıkken ve demo hesaba giriş yapılmışken çalışmalı.
+### 2. Windows sunucu (VPS) kirala
+- Sunucuda **Windows** olmalı (Windows Server 2019/2022 olur). Linux olmaz.
+- 2 GB RAM ve 1–2 çekirdek yeterli.
+- Lokasyon olarak aracı kurumun sunucusuna yakın bir yer seç, genelde Londra, Amsterdam ya da Frankfurt.
+- Kiraladıktan sonra sana bir **IP adresi, kullanıcı adı ve şifre** verilir.
 
-```bash
-# 1) Geçmiş veriyi indir (yaklaşık 3 yıllık 1 saatlik mum)
-python -m forexbot veri-indir --adet 20000
+### 3. iPad'den sunucuya bağlan
+App Store'dan **Windows App** uygulamasını indir (Microsoft'un, eski adı "Remote Desktop"). `+ → PC Ekle` menüsünden IP adresini, kullanıcı adını ve şifreyi gir. Sunucunun masaüstü iPad'inde açılır.
 
-# 2) Stratejiyi geçmiş veriyle test et
-python -m forexbot backtest veri.csv
+### 4. Sunucuya kurulum (uzak masaüstünde)
+1. **MetaTrader 5:** Aracı kurumun sitesinden indirip kur. Demo hesabınla giriş yaparken **"Şifreyi kaydet"** kutusunu işaretle.
+2. MT5'te `Araçlar → Seçenekler → Uzman Danışmanlar` menüsünden **"Algoritmik işlemlere izin ver"** seçeneğini işaretle. Üstteki **Algo Trading** düğmesi yeşil olmalı.
+3. **Python:** [python.org/downloads](https://www.python.org/downloads/) adresinden indir. Kurarken **"Add python.exe to PATH"** kutusunu mutlaka işaretle.
+4. **Bot dosyaları:** Sunucudaki tarayıcıda GitHub'a giriş yap. Bu depoda `Code → Download ZIP` ile dosyaları indir ve Masaüstüne çıkart.
+5. Klasördeki **`kurulum.bat`** dosyasına çift tıkla. Gerekli paketleri kurar, testleri çalıştırır ve botu Windows açılışına ekler.
+6. MT5'in de açılışta başlaması için: `Win+R` → `shell:startup` yaz → açılan klasöre MT5'in masaüstü kısayolunu kopyala.
 
-# 3) Botu demo hesapta çalıştır
-python -m forexbot calistir
+### 5. Önce backtest yap
+Klasörün adres çubuğuna `cmd` yazıp Enter'a bas, sonra şunları çalıştır:
 ```
+python -m forexbot veri-indir --adet 20000
+python -m forexbot backtest veri.csv
+```
+`Kar faktoru` 1'in altındaysa strateji geçmişte zarar ettirmiş demektir. Botu başlatmadan önce sonucu değerlendir (aşağıya bak).
 
-Bot çalıştığı sürece her 30 saniyede bir yeni mum olup olmadığını kontrol eder. Yaptığı her şeyi ekrana ve `bot.log` dosyasına yazar.
+### 6. Botu başlat
+**`baslat.bat`** dosyasına çift tıkla. Bot çökerse ya da MT5 bağlantısı koparsa kendini yeniden başlatır.
 
-### Durdurma
-- Komut penceresinde **Ctrl+C**'ye bas, ya da
-- Bu klasörde **`STOP`** adında boş bir dosya oluştur. Bot bunu görünce kendini kapatır.
+> ⚠️ İşin bitince iPad'deki uzak masaüstü penceresini **kapat** ama Windows'ta **"Oturumu kapat / Sign out" yapma.** Oturumu kapatırsan MT5 ve bot da kapanır.
 
-Açık pozisyon varsa SL/TP seviyeleri broker'ın sunucusunda tanımlı olduğu için bot kapansa bile pozisyon korunmaya devam eder. Pozisyonu kapatmak istersen MT5'ten elle kapat.
+## Günlük kullanım (iPad)
 
-### Ayarları değiştirme
-`ayarlar.ornek.json` dosyasını `ayarlar.json` adıyla kopyala ve değerleri düzenle. Güvenlik için risk en fazla %2, günlük limit en fazla %10 olabilir.
+| Ne yapmak istiyorsun | Nasıl |
+|---|---|
+| İşlemleri ve bakiyeyi görmek | iPad'e **MetaTrader 5** uygulamasını kur ve aynı demo hesaba giriş yap. Botun açtığı işlemleri anında görürsün. |
+| Botun ne yaptığını görmek | Uzak masaüstünden bağlan, bot penceresine ya da `bot.log` dosyasına bak. |
+| Botu durdurmak | Uzak masaüstünden **`durdur.bat`** dosyasına çift tıkla. |
+| Tekrar başlatmak | `STOP` dosyasını sil ve `baslat.bat` dosyasını çalıştır. |
+
+Açık pozisyonun SL/TP seviyeleri broker'ın sunucusunda tanımlı. Bot kapansa bile pozisyon korunur. Pozisyonu hemen kapatmak istersen iPad'deki MT5 uygulamasından elle kapatabilirsin.
+
+## Güvenlik önlemleri
+
+- Hesap **demo değilse** bot hiç başlamaz. Çalışırken gerçek hesaba geçilirse kendini durdurur ve yeniden başlamaz.
+- İşlem başına risk en fazla %2, günlük zarar limiti en fazla %10 olabilir. Ayar dosyasında daha yüksek bir değer girilirse bot çalışmaz.
+- Günlük zarar limiti ve son işlem yapılan mum `durum.json` dosyasında saklanır. Bot yeniden başlasa da limit sıfırlanmaz ve aynı mumda ikinci kez işlem açılmaz.
+- MT5'te Algo Trading kapalıysa bot emir göndermez, sadece uyarı yazar.
+
+## Ayarları değiştirme
+Kurulum, `ayarlar.ornek.json` dosyasını `ayarlar.json` adıyla kopyalar. Değişiklikleri `ayarlar.json` üzerinde yap, sonra botu yeniden başlat. Güvenlik için risk en fazla %2, günlük limit en fazla %10 olabilir.
 
 ## Nasıl değerlendirilir?
 

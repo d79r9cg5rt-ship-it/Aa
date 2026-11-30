@@ -38,8 +38,12 @@ def main(argv: list[str] | None = None) -> int:
         print(res.summary())
         return 0
 
-    from .mt5_broker import MT5Broker
-    broker = MT5Broker()
+    from .mt5_broker import DemoOnlyError, MT5Broker
+    try:
+        broker = MT5Broker()
+    except DemoOnlyError as e:
+        logging.error("%s", e)
+        return 2  # baslat.bat bunu gorunce yeniden denemez
     try:
         if args.komut == "veri-indir":
             df = broker.closed_bars(cfg.symbol, cfg.timeframe, args.adet)
@@ -51,6 +55,9 @@ def main(argv: list[str] | None = None) -> int:
                 Bot(broker, cfg).run()
             except KeyboardInterrupt:
                 logging.info("Ctrl+C: bot durduruldu (acik pozisyon SL/TP ile korunuyor).")
+            except DemoOnlyError as e:
+                logging.error("%s", e)
+                return 2
     finally:
         broker.shutdown()
     return 0

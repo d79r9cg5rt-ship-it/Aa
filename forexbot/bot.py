@@ -1,13 +1,17 @@
 """Ana dongu: her yeni kapanan mumda bir kez karar verir."""
 from __future__ import annotations
 
+import json
 import logging
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+import pandas as pd
+
 from .broker import Broker
 from .config import Config
+from .mt5_broker import DemoOnlyError
 from .risk import DailyLossGuard, position_size
 from .strategy import latest_signal, stop_levels
 
@@ -20,14 +24,44 @@ class Bot:
         self.cfg = cfg
         self.guard = DailyLossGuard(cfg.max_daily_loss)
         self.last_bar_time = None
+        self._load_state()
+
+    # --- yeniden baslamada kaybolmamasi gereken durum ---
+    def _load_state(self) -> None:
+        path = Path(self.cfg.state_file)
+        if not path.exists():
+            return
+        try:
+            d = json.loads(path.read_text(encoding="utf-8"))
+            self.guard.restore(d.get("guard", {}))
+            if d.get("last_bar_time"):
+                self.last_bar_time = pd.Timestamp(d["last_bar_time"])
+            log.info("Onceki durum yuklendi: %s", d)
+        except Exception:
+            log.exception("Durum dosyasi okunamadi, sifirdan basliyor")
+
+    def _save_state(self) -> None:
+        d = {"guard": self.guard.to_dict(),
+             "last_bar_time": self.last_bar_time.isoformat() if self.last_bar_time is not None else None}
+        tmp = Path(self.cfg.state_file + ".tmp")
+        tmp.write_text(json.dumps(d), encoding="utf-8")
+        tmp.replace(self.cfg.state_file)
 
     def stop_requested(self) -> bool:
         return Path(self.cfg.stop_file).exists()
 
     def step(self, now: datetime | None = None) -> str:
         """Bir kontrol turu. Ne yaptigini kisa bir metinle dondurur."""
+        try:
+            return self._step(now or datetime.now(timezone.utc))
+        finally:
+            self._save_state()
+
+    def _step(self, now: datetime) -> str:
         cfg, b = self.cfg, self.broker
-        now = now or datetime.now(timezone.utc)
+        trading_allowed = getattr(b, "trading_allowed", None)
+        if trading_allowed and not trading_allowed():
+            return "algo-trading-kapali"
 
         if not self.guard.check(now.date(), b.equity()):
             pos = b.position(cfg.symbol, cfg.magic)
@@ -70,6 +104,7 @@ class Bot:
     def run(self) -> None:
         log.info("Bot basladi: %s %s. Durdurmak icin Ctrl+C ya da '%s' dosyasi olustur.",
                  self.cfg.symbol, self.cfg.timeframe, self.cfg.stop_file)
+        warned = False
         while True:
             if self.stop_requested():
                 log.warning("'%s' dosyasi bulundu, bot durduruluyor "
@@ -77,8 +112,21 @@ class Bot:
                 return
             try:
                 result = self.step()
-                if result not in ("yeni-mum-yok",):
+                if result == "algo-trading-kapali":
+                    if not warned:
+                        log.warning("MT5'te 'Algo Trading' kapali! Ust menuden ac. Islem yapilmiyor.")
+                        warned = True
+                elif result != "yeni-mum-yok":
+                    warned = False
                     log.info("Kontrol: %s", result)
+            except DemoOnlyError:
+                raise
             except Exception:  # baglanti kopmasi vb. botu oldurmesin
                 log.exception("Hata, %s sn sonra tekrar denenecek", self.cfg.poll_seconds)
+                reconnect = getattr(self.broker, "reconnect", None)
+                if reconnect:
+                    try:
+                        reconnect()
+                    except Exception:
+                        log.exception("Yeniden baglanma basarisiz")
             time.sleep(self.cfg.poll_seconds)

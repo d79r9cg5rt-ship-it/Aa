@@ -87,3 +87,46 @@ def test_stop_file(tmp_path, bars_factory):
     assert not bot.stop_requested()
     (tmp_path / "STOP").touch()
     assert bot.stop_requested()
+
+
+def test_state_survives_restart(bars_factory):
+    """Yeniden baslayan bot ayni mumda ikinci islem acmamali, gunluk limiti unutmamali."""
+    b = FakeBroker(cross_up(bars_factory))
+    bot = Bot(b, Config())
+    assert bot.step(NOW) == "acildi-BUY"
+    b.pos = None  # pozisyon SL'den kapanmis olsun
+    restarted = Bot(b, Config())
+    assert restarted.step(NOW) == "yeni-mum-yok"
+    assert len(b.opened) == 1
+
+    b._equity = 9_500
+    assert restarted.step(NOW) == "gunluk-limit"
+    b._equity = 10_000
+    assert Bot(b, Config()).step(NOW) == "gunluk-limit"  # restart sonrasi da kapali
+
+
+def test_corrupt_state_file_is_ignored(bars_factory):
+    open("durum.json", "w").write("{bozuk")
+    b = FakeBroker(cross_up(bars_factory))
+    assert Bot(b, Config()).step(NOW) == "acildi-BUY"
+
+
+def test_no_trades_when_algo_trading_disabled(bars_factory):
+    b = FakeBroker(cross_up(bars_factory))
+    b.trading_allowed = lambda: False
+    assert Bot(b, Config()).step(NOW) == "algo-trading-kapali"
+    assert b.opened == []
+
+
+def test_run_stops_on_non_demo_account(bars_factory):
+    import pytest
+    from forexbot.mt5_broker import DemoOnlyError
+
+    b = FakeBroker(cross_up(bars_factory))
+
+    def boom():
+        raise DemoOnlyError("canli hesap")
+    b.trading_allowed = boom
+    with pytest.raises(DemoOnlyError):
+        Bot(b, Config(poll_seconds=0)).run()
+    assert b.opened == []
