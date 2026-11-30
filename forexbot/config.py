@@ -12,6 +12,7 @@ TIMEFRAME_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "M30": 30, "H1": 60, "H4": 240
 @dataclass
 class Config:
     symbol: str = "EURUSD"
+    strategy: str = "ema_cross"    # ema_cross, donchian, rsi2
     timeframe: str = "H1"          # M15, M30, H1, H4, D1
     ema_fast: int = 20
     ema_slow: int = 50
@@ -40,6 +41,9 @@ class Config:
         return cfg
 
     def validate(self) -> None:
+        from .strategy import STRATEGIES
+        if self.strategy not in STRATEGIES:
+            raise ValueError(f"strategy su degerlerden biri olmali: {', '.join(STRATEGIES)}")
         if self.timeframe not in TIMEFRAME_MINUTES:
             raise ValueError(f"timeframe su degerlerden biri olmali: {', '.join(TIMEFRAME_MINUTES)}")
         if self.ema_fast >= self.ema_slow:

@@ -1,5 +1,6 @@
 {
   "symbol": "EURUSD",
+  "strategy": "ema_cross",
   "timeframe": "H1",
   "ema_fast": 20,
   "ema_slow": 50,

@@ -75,6 +75,7 @@ class MT5Broker:
         if timeframe not in TIMEFRAMES:
             raise ValueError(f"Gecersiz zaman dilimi: {timeframe}")
         tf = getattr(mt5, f"TIMEFRAME_{timeframe}")
+        mt5.symbol_select(symbol, True)
         # pos=1: 0. mum henuz kapanmamis olan, onu almiyoruz
         rates = mt5.copy_rates_from_pos(symbol, tf, 1, count)
         if rates is None or len(rates) == 0:

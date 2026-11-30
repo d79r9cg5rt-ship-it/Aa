@@ -3,6 +3,7 @@
   python -m forexbot veri-indir --adet 20000   # MT5'ten gecmis veriyi CSV'ye kaydet
   python -m forexbot backtest veri.csv    # gecmis veriyle test et
   python -m forexbot karsilastir          # M5..H4 zaman dilimlerini karsilastir
+  python -m forexbot arastir              # 3 strateji x 5 sembol x H1/H4, gorulmemis veri testi
   python -m forexbot --zaman M15 calistir # ayarlardaki zaman dilimini ezer
 """
 from __future__ import annotations
@@ -31,6 +32,10 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("--bakiye", type=float, default=10_000)
     k.add_argument("--spread", type=float, default=None,
                    help="fiyat cinsinden; verilmezse broker'in guncel spread'i kullanilir")
+    a = sub.add_parser("arastir", help="stratejileri farkli sembollerde dürüstce test et")
+    a.add_argument("--yil", type=float, default=3, help="kac yillik veri (varsayilan 3)")
+    a.add_argument("--zamanlar", default="H1,H4")
+    a.add_argument("--semboller", default="EURUSD,GBPUSD,USDJPY,AUDUSD,XAUUSD")
     args = p.parse_args(argv)
 
     logging.basicConfig(
@@ -57,7 +62,28 @@ def main(argv: list[str] | None = None) -> int:
         logging.error("%s", e)
         return 2  # baslat.bat bunu gorunce yeniden denemez
     try:
-        if args.komut == "karsilastir":
+        if args.komut == "arastir":
+            from dataclasses import replace
+            from .config import TIMEFRAME_MINUTES
+            from .research import TYPICAL_SPREAD, evaluate, format_table
+            rows = []
+            for tf in [t.strip().upper() for t in args.zamanlar.split(",")]:
+                if tf not in TIMEFRAME_MINUTES:
+                    raise SystemExit(f"Gecersiz zaman dilimi: {tf}")
+                count = int(args.yil * 365 * 5 / 7 * 24 * 60 / TIMEFRAME_MINUTES[tf])
+                for sym in [x.strip().upper() for x in args.semboller.split(",")]:
+                    try:
+                        bars = broker.closed_bars(sym, tf, count)
+                    except Exception as e:
+                        print(f"{sym} {tf}: veri alinamadi, atlaniyor ({e})")
+                        continue
+                    spread = TYPICAL_SPREAD.get(sym) or broker.current_spread(sym)
+                    days = (bars["time"].iat[-1] - bars["time"].iat[0]).days
+                    print(f"{sym} {tf}: {len(bars)} mum (~{days} gun), spread={spread}")
+                    rows += evaluate(bars, replace(cfg, symbol=sym, timeframe=tf), sym, spread)
+            print()
+            print(format_table(rows))
+        elif args.komut == "karsilastir":
             from .backtest import compare
             from .config import TIMEFRAME_MINUTES
             tfs = [t.strip().upper() for t in args.zamanlar.split(",")]

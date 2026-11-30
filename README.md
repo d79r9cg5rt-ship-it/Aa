@@ -67,6 +67,31 @@ Kârlı çıkan bir zaman dilimi olursa `ayarlar.json` dosyasındaki `"timeframe
 
 > ⚠️ İşin bitince iPad'deki uzak masaüstü penceresini **kapat** ama Windows'ta **"Oturumu kapat / Sign out" yapma.** Oturumu kapatırsan MT5 ve bot da kapanır.
 
+## Strateji araştırması
+
+Bot üç stratejiden birini kullanır. Hangisinin kullanılacağı `ayarlar.json` dosyasındaki `"strategy"` alanıyla seçilir:
+
+| Ad | Tür | Kural |
+|---|---|---|
+| `ema_cross` | Trend takibi | EMA 20/50 kesişimi. SL 2×ATR, TP 3×ATR |
+| `donchian` | Trend takibi | Son 55 mumun zirvesi kırılınca al, dibi kırılınca sat. SL 2×ATR, TP 4×ATR |
+| `rsi2` | Ortalamaya dönüş | RSI(2) 10'un altına düşerse ve fiyat EMA200'ün üstündeyse al (satışta tersi). SL 2×ATR, TP 1,5×ATR |
+
+Parametreler sonuçlara bakılmadan önce sabitlendi.
+
+```
+python -m forexbot arastir
+```
+Bu komut 3 stratejiyi EURUSD, GBPUSD, USDJPY, AUDUSD ve XAUUSD'de, H1 ve H4 zaman dilimlerinde 3 yıllık veriyle test eder. Her kombinasyonu iki dönemde ayrı ayrı değerlendirir: verinin **ilk 2/3'ünde** ve stratejinin hiç görmediği **son 1/3'ünde**. Bir kombinasyon ancak **iki dönemde de** en az 20 işlem yapar ve kar faktörü en az 1,15 olursa "GECTI" sayılır.
+
+Rastgele veride bile tek bir dönemde iyi görünen sonuçlar çıkabiliyor. "GECTI" diyen bir kombinasyon bile önce demo hesapta haftalarca izlenmeli.
+
+## Güncelleme
+Yeni bir sürüm yayınlandığında:
+1. `durdur.bat` dosyasına çift tıkla (bot çalışıyorsa).
+2. `guncelle.bat` dosyasına çift tıkla. Yeni kodu indirir ve testleri çalıştırır. `ayarlar.json` ve kayıt dosyalarına dokunmaz.
+3. `STOP` dosyasını sil ve `baslat.bat` dosyasına çift tıkla.
+
 ## Günlük kullanım (iPad)
 
 | Ne yapmak istiyorsun | Nasıl |

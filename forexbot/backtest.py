@@ -56,6 +56,68 @@ class Result:
         ])
 
 
+@dataclass
+class RawTrade:
+    side: str
+    entry_time: pd.Timestamp
+    entry: float
+    exit_time: pd.Timestamp
+    exit: float
+    stop_distance: float
+    reason: str
+
+    @property
+    def r(self) -> float:
+        """Kar/zarar, riske edilen mesafenin kati olarak (SL = -1R)."""
+        direction = 1 if self.side == "BUY" else -1
+        return (self.exit - self.entry) * direction / self.stop_distance
+
+
+def simulate(bars: pd.DataFrame, cfg: Config, spread: float) -> list[RawTrade]:
+    """Para biriminden bagimsiz islem simulasyonu (pozisyon buyuklugu yok)."""
+    ind = add_indicators(bars.reset_index(drop=True), cfg)
+    t, o, h, l = ind["time"], ind["open"].to_numpy(), ind["high"].to_numpy(), ind["low"].to_numpy()
+    trades: list[RawTrade] = []
+    pos = None
+
+    def close_pos(i: int, price: float, reason: str) -> None:
+        nonlocal pos
+        trades.append(RawTrade(pos["side"], pos["time"], pos["entry"], t.iat[i], price,
+                               pos["dist"], reason))
+        pos = None
+
+    for i in range(len(ind)):
+        if pos:
+            if pos["side"] == "BUY":
+                if l[i] <= pos["sl"]:
+                    close_pos(i, pos["sl"], "SL")
+                elif h[i] >= pos["tp"]:
+                    close_pos(i, pos["tp"], "TP")
+            else:
+                if h[i] >= pos["sl"]:
+                    close_pos(i, pos["sl"], "SL")
+                elif l[i] <= pos["tp"]:
+                    close_pos(i, pos["tp"], "TP")
+
+        sig = signal_at(ind, i, cfg)
+        if sig is None or i + 1 >= len(ind):
+            continue
+        if pos and pos["side"] == sig.side:
+            continue
+        nxt = o[i + 1]
+        if pos:
+            close_pos(i + 1, nxt, "ters-sinyal")
+        # spread: alista ask (yukari), satista bid (asagi) aleyhimize
+        entry = nxt + spread if sig.side == "BUY" else nxt - spread
+        sl, tp = stop_levels(sig.side, entry, sig.atr, cfg)
+        pos = {"side": sig.side, "entry": entry, "sl": sl, "tp": tp,
+               "dist": abs(entry - sl), "time": t.iat[i + 1]}
+
+    if pos:
+        close_pos(len(ind) - 1, float(ind["close"].iat[-1]), "test-sonu")
+    return trades
+
+
 def run_backtest(
     bars: pd.DataFrame,
     cfg: Config,
@@ -63,60 +125,21 @@ def run_backtest(
     spread: float = 0.00010,
     tick_size: float = 0.00001,
 ) -> Result:
-    ind = add_indicators(bars.reset_index(drop=True), cfg)
+    """Lot ve para hesabiyla backtest (kar/zarar kotasyon para biriminde)."""
     tick_value = tick_size * CONTRACT
     equity = peak = start_equity
     res = Result(start_equity, start_equity)
-    pos = None  # dict
-
-    def close_pos(i: int, price: float, reason: str) -> None:
-        nonlocal equity, pos
-        direction = 1 if pos["side"] == "BUY" else -1
-        pnl = (price - pos["entry"]) * direction * pos["lots"] * CONTRACT
+    for rt in simulate(bars, cfg, spread):
+        lots = position_size(equity, cfg.risk_per_trade, rt.stop_distance,
+                             tick_size, tick_value, 0.01, 100.0, 0.01)
+        direction = 1 if rt.side == "BUY" else -1
+        pnl = (rt.exit - rt.entry) * direction * lots * CONTRACT
         equity += pnl
-        res.trades.append(Trade(pos["side"], pos["time"], pos["entry"],
-                                ind["time"].iat[i], price, pos["lots"], pnl, reason))
-        pos = None
-
-    for i in range(len(ind)):
-        hi, lo = ind["high"].iat[i], ind["low"].iat[i]
-        if pos:
-            if pos["side"] == "BUY":
-                if lo <= pos["sl"]:
-                    close_pos(i, pos["sl"], "SL")
-                elif hi >= pos["tp"]:
-                    close_pos(i, pos["tp"], "TP")
-            else:
-                if hi >= pos["sl"]:
-                    close_pos(i, pos["sl"], "SL")
-                elif lo <= pos["tp"]:
-                    close_pos(i, pos["tp"], "TP")
-
+        res.trades.append(Trade(rt.side, rt.entry_time, rt.entry, rt.exit_time,
+                                rt.exit, lots, pnl, rt.reason))
         peak = max(peak, equity)
         res.max_drawdown = max(res.max_drawdown, 1 - equity / peak)
-
-        sig = signal_at(ind, i, cfg)
-        if sig is None or i + 1 >= len(ind):
-            continue
-        if pos and pos["side"] == sig.side:
-            continue
-        nxt = ind["open"].iat[i + 1]
-        if pos:
-            close_pos(i + 1, nxt, "ters-sinyal")
-        # spread: alista ask (yukari), satista bid (asagi) aleyhimize
-        entry = nxt + spread if sig.side == "BUY" else nxt - spread
-        sl, tp = stop_levels(sig.side, entry, sig.atr, cfg)
-        lots = position_size(equity, cfg.risk_per_trade, abs(entry - sl),
-                             tick_size, tick_value, 0.01, 100.0, 0.01)
-        if lots > 0:
-            pos = {"side": sig.side, "entry": entry, "sl": sl, "tp": tp,
-                   "lots": lots, "time": ind["time"].iat[i + 1]}
-
-    if pos:
-        close_pos(len(ind) - 1, ind["close"].iat[-1], "test-sonu")
     res.end_equity = equity
-    peak = max(peak, equity)
-    res.max_drawdown = max(res.max_drawdown, 1 - equity / peak)
     return res
 
 

@@ -28,6 +28,7 @@ def fake_mt5(trade_mode=0, init_ok=True):
     def shutdown():
         m.shutdowns += 1
     m.shutdown = shutdown
+    m.symbol_select = lambda s, on: True
     m.symbol_info = lambda s: NS(filling_mode=2, digits=5)
     m.symbol_info_tick = lambda s: NS(ask=1.10010, bid=1.10000)
 
