@@ -6,6 +6,9 @@ from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
 
+TIMEFRAME_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "M30": 30, "H1": 60, "H4": 240, "D1": 1440}
+
+
 @dataclass
 class Config:
     symbol: str = "EURUSD"
@@ -37,6 +40,8 @@ class Config:
         return cfg
 
     def validate(self) -> None:
+        if self.timeframe not in TIMEFRAME_MINUTES:
+            raise ValueError(f"timeframe su degerlerden biri olmali: {', '.join(TIMEFRAME_MINUTES)}")
         if self.ema_fast >= self.ema_slow:
             raise ValueError("ema_fast, ema_slow'dan kucuk olmali")
         if not 0 < self.risk_per_trade <= 0.02:

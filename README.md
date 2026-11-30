@@ -53,6 +53,15 @@ python -m forexbot backtest veri.csv
 ```
 `Kar faktoru` 1'in altındaysa strateji geçmişte zarar ettirmiş demektir. Botu başlatmadan önce sonucu değerlendir (aşağıya bak).
 
+### 5b. Hangi zaman dilimi? (önerilir)
+Bot varsayılan olarak 1 saatlik (H1) mumlarla karar verir. Daha sık karar vermesini istiyorsan önce karşılaştırma yap:
+```
+python -m forexbot karsilastir
+```
+Bu komut son 1 yılın verisini M5, M15, M30, H1 ve H4 için indirir, aynı stratejiyi her birinde test eder ve sonuçları bir tabloda gösterir. Spread olarak broker'ın o anki spread'i kullanılır. Hafta sonu ya da gece spread geniş olabilir, bu yüzden karşılaştırmayı piyasa açıkken çalıştır.
+
+Kârlı çıkan bir zaman dilimi olursa `ayarlar.json` dosyasındaki `"timeframe"` değerini değiştir, örneğin `"M15"`. Hiçbiri 1'in üzerinde bir kar faktörü vermiyorsa bu strateji o paritede işe yaramıyor demektir.
+
 ### 6. Botu başlat
 **`baslat.bat`** dosyasına çift tıkla. Bot çökerse ya da MT5 bağlantısı koparsa kendini yeniden başlatır.
 

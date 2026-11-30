@@ -19,7 +19,7 @@ try:
 except ImportError:  # Linux/Mac'te paket yok
     mt5 = None
 
-TIMEFRAMES = ("M1", "M5", "M15", "M30", "H1", "H4", "D1")
+from .config import TIMEFRAME_MINUTES as TIMEFRAMES
 
 
 class DemoOnlyError(RuntimeError):
@@ -82,6 +82,10 @@ class MT5Broker:
         df = pd.DataFrame(rates)
         df["time"] = pd.to_datetime(df["time"], unit="s", utc=True)
         return df[["time", "open", "high", "low", "close", "tick_volume"]]
+
+    def current_spread(self, symbol: str) -> float:
+        tick = mt5.symbol_info_tick(symbol)
+        return float(tick.ask - tick.bid)
 
     def equity(self) -> float:
         return float(mt5.account_info().equity)

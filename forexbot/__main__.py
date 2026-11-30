@@ -2,6 +2,8 @@
   python -m forexbot calistir             # demo hesapta botu baslat
   python -m forexbot veri-indir --adet 20000   # MT5'ten gecmis veriyi CSV'ye kaydet
   python -m forexbot backtest veri.csv    # gecmis veriyle test et
+  python -m forexbot karsilastir          # M5..H4 zaman dilimlerini karsilastir
+  python -m forexbot --zaman M15 calistir # ayarlardaki zaman dilimini ezer
 """
 from __future__ import annotations
 
@@ -13,6 +15,7 @@ import sys
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="forexbot")
     p.add_argument("--ayarlar", default="ayarlar.json", help="ayar dosyasi (opsiyonel)")
+    p.add_argument("--zaman", help="zaman dilimi: M1, M5, M15, M30, H1, H4, D1")
     sub = p.add_subparsers(dest="komut", required=True)
     sub.add_parser("calistir", help="botu demo hesapta calistir")
     v = sub.add_parser("veri-indir", help="MT5'ten gecmis mumlari CSV'ye kaydet")
@@ -22,6 +25,12 @@ def main(argv: list[str] | None = None) -> int:
     bt.add_argument("csv")
     bt.add_argument("--bakiye", type=float, default=10_000)
     bt.add_argument("--spread", type=float, default=0.00010, help="fiyat cinsinden (1 pip = 0.0001)")
+    k = sub.add_parser("karsilastir", help="farkli zaman dilimlerini backtest ile karsilastir")
+    k.add_argument("--gun", type=int, default=365, help="kac gunluk veri (varsayilan 365)")
+    k.add_argument("--zamanlar", default="M5,M15,M30,H1,H4")
+    k.add_argument("--bakiye", type=float, default=10_000)
+    k.add_argument("--spread", type=float, default=None,
+                   help="fiyat cinsinden; verilmezse broker'in guncel spread'i kullanilir")
     args = p.parse_args(argv)
 
     logging.basicConfig(
@@ -31,6 +40,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     from .config import Config
     cfg = Config.load(args.ayarlar)
+    if args.zaman:
+        cfg.timeframe = args.zaman.upper()
+        cfg.validate()
 
     if args.komut == "backtest":
         from .backtest import load_csv, run_backtest
@@ -45,7 +57,22 @@ def main(argv: list[str] | None = None) -> int:
         logging.error("%s", e)
         return 2  # baslat.bat bunu gorunce yeniden denemez
     try:
-        if args.komut == "veri-indir":
+        if args.komut == "karsilastir":
+            from .backtest import compare
+            from .config import TIMEFRAME_MINUTES
+            tfs = [t.strip().upper() for t in args.zamanlar.split(",")]
+            frames = {}
+            for tf in tfs:
+                if tf not in TIMEFRAME_MINUTES:
+                    raise SystemExit(f"Gecersiz zaman dilimi: {tf}")
+                # haftada ~5 islem gunu
+                count = int(args.gun * 5 / 7 * 24 * 60 / TIMEFRAME_MINUTES[tf]) + cfg.ema_slow * 3
+                frames[tf] = broker.closed_bars(cfg.symbol, tf, count)
+                print(f"{tf}: {len(frames[tf])} mum indirildi")
+            spread = args.spread if args.spread is not None else broker.current_spread(cfg.symbol)
+            print(f"\n{cfg.symbol}, son {args.gun} gun, spread={spread:.5f}\n")
+            print(compare(frames, cfg, args.bakiye, spread))
+        elif args.komut == "veri-indir":
             df = broker.closed_bars(cfg.symbol, cfg.timeframe, args.adet)
             df.to_csv(args.cikti, index=False)
             print(f"{len(df)} mum kaydedildi: {args.cikti}")

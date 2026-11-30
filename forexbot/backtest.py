@@ -128,3 +128,24 @@ def load_csv(path: str) -> pd.DataFrame:
         raise ValueError(f"CSV'de eksik sutun(lar): {', '.join(sorted(missing))}")
     df["time"] = pd.to_datetime(df["time"], utc=True)
     return df.sort_values("time").reset_index(drop=True)
+
+
+def compare(frames: dict[str, pd.DataFrame], cfg: Config, start_equity: float = 10_000.0,
+            spread: float = 0.00010) -> str:
+    """Ayni stratejiyi farkli zaman dilimlerinde test edip tablo dondurur."""
+    from dataclasses import replace
+
+    rows = [f"{'Zaman':<6} {'Islem':>6} {'Kazanan':>8} {'Getiri':>9} {'KarFakt':>8} {'MaxDusus':>9}"]
+    for tf, bars in frames.items():
+        r = run_backtest(bars, replace(cfg, timeframe=tf), start_equity, spread)
+        n = len(r.trades)
+        wins = sum(t.pnl > 0 for t in r.trades)
+        gw = sum(t.pnl for t in r.trades if t.pnl > 0)
+        gl = -sum(t.pnl for t in r.trades if t.pnl <= 0)
+        pf = gw / gl if gl else float("inf")
+        ret = r.end_equity / r.start_equity - 1
+        wr = f"{wins / n:.0%}" if n else "-"
+        rows.append(f"{tf:<6} {n:>6} {wr:>8} {ret:>+9.1%} {pf:>8.2f} {r.max_drawdown:>9.1%}")
+    rows.append("")
+    rows.append("KarFakt 1'in altindaysa o zaman diliminde strateji zarar ettirmis demektir.")
+    return "\n".join(rows)

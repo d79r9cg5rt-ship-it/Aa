@@ -39,3 +39,23 @@ def test_config_rejects_dangerous_values(tmp_path):
     p.write_text('{"riks": 0.01}')
     with pytest.raises(ValueError):
         Config.load(p)
+
+
+def test_config_rejects_unknown_timeframe(tmp_path):
+    p = tmp_path / "a.json"
+    p.write_text('{"timeframe": "H2"}')
+    with pytest.raises(ValueError):
+        Config.load(p)
+    p.write_text('{"timeframe": "M15"}')
+    assert Config.load(p).timeframe == "M15"
+
+
+def test_cli_timeframe_override_is_validated(tmp_path, bars_factory):
+    import numpy as np
+    from forexbot.__main__ import main
+    rng = np.random.default_rng(3)
+    csv = tmp_path / "v.csv"
+    bars_factory(1.1 + np.cumsum(rng.normal(0, 0.001, 500))).to_csv(csv, index=False)
+    assert main(["--zaman", "m15", "backtest", str(csv)]) == 0
+    with pytest.raises(ValueError):
+        main(["--zaman", "H2", "backtest", str(csv)])
