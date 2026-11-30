@@ -68,6 +68,6 @@ form.addEventListener('submit', (e) => {
     d.mesaj || '',
   ].join('\n');
   window.location.href = `mailto:99955396@meb.k12.tr?subject=${encodeURIComponent('Ön Kayıt Başvurusu - ' + d.ogrenci)}&body=${encodeURIComponent(body)}`;
-  status.textContent = 'Teşekkürler! E-posta uygulamanız açıldı; göndermeyi unutmayın.';
+  status.textContent = 'Başvurunuz e-posta olarak hazırlandı; e-posta uygulamanızda Gönder\'e basın. Uygulama açılmadıysa 0242 426 25 07 numarasını arayabilirsiniz.';
   status.className = 'form__status ok';
 });
