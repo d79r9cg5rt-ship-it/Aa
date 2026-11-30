@@ -79,3 +79,12 @@ def test_orders_and_bars(monkeypatch):
     assert req["price"] == 1.10010 and req["sl"] == 1.09812 and req["type_filling"] == 1
     with pytest.raises(ValueError):
         b.closed_bars("EURUSD", "H2", 3)
+
+
+def test_no_order_when_market_closed(monkeypatch):
+    m = fake_mt5()
+    monkeypatch.setattr(mt5_broker, "mt5", m)
+    b = MT5Broker()
+    m.symbol_info_tick = lambda s: NS(ask=0.0, bid=0.0)
+    assert not b.open("XAUUSD", "SELL", 1.0, 3700, 3500, 7)
+    assert m.sent == []

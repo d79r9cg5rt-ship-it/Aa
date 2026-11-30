@@ -122,8 +122,18 @@ class MT5Broker:
         log.info("Emir tamam: ticket=%s fiyat=%s", result.order, result.price)
         return True
 
-    def open(self, symbol: str, side: Side, volume: float, sl: float, tp: float, magic: int) -> bool:
+    def _has_prices(self, symbol: str):
         tick = mt5.symbol_info_tick(symbol)
+        if tick is None or tick.bid <= 0 or tick.ask <= 0:
+            log.warning("%s icin fiyat yok: piyasa kapali (gunluk ara ya da hafta sonu). Emir gonderilmedi.",
+                        symbol)
+            return None
+        return tick
+
+    def open(self, symbol: str, side: Side, volume: float, sl: float, tp: float, magic: int) -> bool:
+        tick = self._has_prices(symbol)
+        if tick is None:
+            return False
         digits = mt5.symbol_info(symbol).digits
         return self._send({
             "action": mt5.TRADE_ACTION_DEAL,
@@ -141,7 +151,9 @@ class MT5Broker:
         })
 
     def close(self, symbol: str, pos: Position, magic: int) -> bool:
-        tick = mt5.symbol_info_tick(symbol)
+        tick = self._has_prices(symbol)
+        if tick is None:
+            return False
         return self._send({
             "action": mt5.TRADE_ACTION_DEAL,
             "symbol": symbol,

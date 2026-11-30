@@ -42,6 +42,7 @@ def open_one(broker: Broker, cfg: Config, risk: float) -> str:
     log.warning("YUKSEK RISKLI TEK ISLEM: %s %s lot=%.2f SL=%.2f TP=%.2f (risk ~%.0f, bakiyenin %%%.0f'i)",
                 side, cfg.symbol, volume, sl, tp, risk_money, 100 * risk_money / equity)
     if not broker.open(cfg.symbol, side, volume, sl, tp, magic):
-        return "Emir reddedildi (teminat yetersiz olabilir). bot.log'a bak."
+        return ("Emir gonderilemedi ya da reddedildi. Piyasa kapali olabilir "
+                "(altin her gece ~1 saat kapanir) ya da teminat yetersiz. Yukaridaki satirlara bak.")
     return (f"Acildi: {side} {cfg.symbol} {volume:.2f} lot. Stop-loss {sl:.2f}, hedef {tp:.2f}. "
             f"Stop'a takilirsa kayip ~{risk_money:,.0f} (bakiyenin %{100 * risk_money / equity:.0f}'i).")
