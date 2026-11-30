@@ -1,0 +1,45 @@
+YEDİSU AKSU KAMPÜSÜ · YENİ TANITIM SİTESİ
+Kurulum notu (okulun web sorumlusu / hosting firması için)
+
+1. İÇERİK
+   index.html        Sayfanın kendisi
+   scrollcraft.js    Kaydırma animasyonları
+   scrollcraft.css   Temel stil
+   assets/           Logo ve fotoğraflar
+   Veritabanı, PHP veya kurulum gerektirmez. Düz statik dosyalardır.
+
+2. ÖNCE DENEME
+   - Hosting panelinden (cPanel > Dosya Yöneticisi) veya FTP ile sitenin
+     ana klasöründe (genellikle public_html) "yeni" adlı bir klasör açın.
+   - Bu ZIP'in içindeki dosyaları o klasöre yükleyin (klasör yapısı aynı kalsın).
+   - https://yedisumtal.yedisuokullari.k12.tr/yeni/ adresini bilgisayarda
+     ve telefonda kontrol edin.
+
+3. ANA SAYFA YAPMAK (okul yönetimi onayladıktan sonra)
+   Seçenek A: Dosyaları ana klasöre koyun. Çoğu sunucuda index.html,
+              WordPress'in index.php dosyasından önce açılır; WordPress'in diğer
+              sayfaları (haberler, galeri vb.) çalışmaya devam eder.
+              Geri almak için sadece index.html silinir.
+              Not: Sunucu ayarında (DirectoryIndex) index.php önce geliyorsa
+              index.html açılmaz; bu durumda hosting ayarı veya Seçenek B gerekir.
+   Seçenek B: WordPress'te "Ayarlar > Okuma" bölümünden statik bir ana sayfa
+              seçip bu tasarımı bir sayfa şablonu olarak temaya eklemek.
+
+   Değişiklik öncesi mevcut sitenin yedeğini alın.
+
+4. YAYINA ALMADAN ÖNCE YAPILMASI GEREKENLER
+   - Ön kayıt formu şu an başvuruyu okula KENDİSİ GÖNDERMEZ: başvuru metnini
+     hazırlar, veli "E-posta ile gönder" veya "Metni kopyala" ile iletir.
+     Başvuruların doğrudan gelmesi için bir form servisi bağlanmalıdır
+     (ör. WordPress form eklentisi veya hosting'in e-posta betiği).
+   - Kişisel veri toplandığı için KVKK aydınlatma metni bağlantısı eklenmelidir.
+   - Okul yönetimi kontrol etmeli:
+       * Adres: sitede No:145/1 kullanıldı (eski sitede bazı sayfalarda No:285 yazıyor).
+       * Portekiz (Leiria ve Porto) programının yılı eski sitede yazmıyor;
+         yeni sitede "Son dönem" olarak geçiyor.
+       * Fotoğraflarda görünen öğrenciler için kullanım izni.
+   - Yazı tipleri Google Fonts'tan yüklenir (internet bağlantısı gerekir).
+
+5. METİN DEĞİŞİKLİĞİ
+   Tüm yazılar index.html içindedir. Yurt dışı programları listesi aynı dosyanın
+   sonundaki TRIPS listesindedir (yıl, şehir, ülke).

@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yedisu Aksu Kampüsü</title>
+<meta name="description" content="Özel Yedisu Mesleki ve Teknik Anadolu Lisesi, Aksu / Antalya. Elektronik Haberleşme ve Hemşire Yardımcılığı; 2015'ten bu yana on iki yurt dışı programı.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+/*
+VOICE: a school prospectus you keep. Calm, assured, printed.
+IDEA: chaptered editorial; an empty student passport fills with the school's twelve real cities as you read.
+PICTURE: the passport object on paper, then the school's own photographs in captioned columns.
+COLOUR and TYPE: cool paper, Yedisu navy, Yedisu red as the one hue (two stops); Newsreader + Instrument Sans.
+LAYOUT: folio in the margin, title page, hard-cut chapters, red peak chapter, colophon with the form.
+*/
+:root {
+  --paper: #f3f4f1; --paper-2: #e8eae5;
+  --navy: #0f2340; --navy-2: #172f52;
+  --red: #b0262c; --red-deep: #9c1f25;
+  --sc-canvas: var(--paper); --sc-surface: #ffffff;
+  --sc-ink: #12213a; --sc-ink-soft: #4b5872;
+  --sc-accent: #b0262c; --sc-accent-ink: #ffffff;
+  --sc-font-display: "Newsreader", Georgia, serif;
+  --sc-font-text: "Instrument Sans", system-ui, sans-serif;
+  --sc-shadow-color: 218 45% 14%;
+  --ground: var(--paper);
+  --pp-w: 300px;
+}
+body { background: var(--paper); color: var(--sc-ink); font-family: var(--sc-font-text); }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+::selection { background: var(--red); color: #fff; }
+
+/* grounds: hard cuts, ink restated with the token */
+.g-paper { --ground: var(--paper); --sc-ink: #12213a; --sc-ink-soft: #4b5872; --sc-accent: #b0262c; background: var(--paper); color: var(--sc-ink); }
+.g-white { --ground: #fbfbfa; --sc-ink: #12213a; --sc-ink-soft: #4b5872; --sc-accent: #b0262c; background: #fbfbfa; color: var(--sc-ink); }
+.g-navy  { --ground: var(--navy); --sc-ink: #eef1f6; --sc-ink-soft: #a9b6cc; --sc-accent: #ff9ca0; --sc-hairline: rgba(238,241,246,.16); background: var(--navy); color: var(--sc-ink); }
+.g-red   { --ground: var(--red); --sc-ink: #fff7f6; --sc-ink-soft: #f6cfd0; --sc-accent: #ffffff; --sc-hairline: rgba(255,247,246,.26); background: var(--red); color: var(--sc-ink); }
+.g-navy, .g-red { letter-spacing: 0.005em; }
+
+.wrap { width: min(100% - 2 * var(--sc-gutter), 76rem); margin-inline: auto; }
+.display { font-family: var(--sc-font-display); font-weight: 500; letter-spacing: var(--sc-track-tight); line-height: 1.02; text-wrap: balance; margin: 0; }
+.d-xl { font-size: clamp(3rem, 1.6rem + 6vw, 7rem); }
+.d-lg { font-size: clamp(2.3rem, 1.5rem + 3.4vw, 4.6rem); }
+.d-md { font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.6rem); letter-spacing: var(--sc-track-snug); line-height: 1.08; }
+.d-sm { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem); letter-spacing: var(--sc-track-snug); line-height: 1.15; font-weight: 500; }
+.lede { font-family: var(--sc-font-display); font-size: clamp(1.25rem, 1.1rem + .7vw, 1.7rem); line-height: 1.42; max-width: 34ch; text-wrap: pretty; margin: 0; }
+.body { font-size: var(--sc-t-base); line-height: 1.65; max-width: 62ch; color: var(--sc-ink); text-wrap: pretty; margin: 0; }
+.soft { color: var(--sc-ink-soft); }
+.small { font-size: var(--sc-t-sm); line-height: 1.55; }
+.label { font-size: var(--sc-t-xs); font-weight: 600; letter-spacing: .06em; color: var(--sc-ink-soft); }
+.stack > * + * { margin-top: var(--sc-4); }
+.stack-lg > * + * { margin-top: var(--sc-6); }
+figure { margin: 0; }
+figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: var(--sc-3); line-height: 1.5; max-width: 44ch; }
+.photo img { width: 100%; height: auto; border-radius: 2px; box-shadow: var(--sc-e2); }
+.rule { border: 0; border-top: 1px solid var(--sc-hairline); margin: 0; }
+
+/* folio: the chapter in the margin */
+.folio { position: fixed; z-index: 70; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px var(--sc-gutter); pointer-events: none; }
+.folio > * { pointer-events: auto; }
+.folio__mark { display: flex; align-items: baseline; gap: 12px; font-size: 14px; color: var(--f-ink, #12213a); text-decoration: none; padding: 9px 16px; margin-left: -16px; border-radius: 999px; background: var(--f-bg, rgba(243,244,241,.86)); backdrop-filter: blur(6px); min-height: 44px; align-items: center; }
+.folio__mark b { font-family: var(--sc-font-display); font-weight: 600; font-size: 18px; letter-spacing: .04em; }
+.folio__ch { transition: opacity .2s var(--sc-ease-out); }
+.folio__ch em { font-style: normal; font-family: var(--sc-font-display); margin-right: 8px; }
+.folio__r { display: flex; gap: 6px; align-items: center; }
+.folio button, .folio a.reg { font: 600 14px var(--sc-font-text); color: var(--f-ink, #12213a); background: var(--f-bg, rgba(243,244,241,.86)); border: 1px solid color-mix(in oklab, var(--f-ink, #12213a) 18%, transparent); border-radius: 999px; padding: 10px 16px; min-height: 44px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; backdrop-filter: blur(6px); transition: background .16s var(--sc-ease-out), transform .12s var(--sc-ease-out); }
+.folio a.reg { background: var(--red); border-color: color-mix(in oklab, var(--f-ink, #12213a) 40%, var(--red)); color: #fff; }
+.folio button:active, .folio a.reg:active { transform: translateY(1px); }
+@media (hover: hover) and (pointer: fine) { .folio button:hover { background: color-mix(in oklab, var(--f-bg, #f3f4f1) 80%, var(--f-ink, #12213a)); } .folio a.reg:hover { background: var(--red-deep); } }
+.toc { position: fixed; z-index: 80; top: 70px; right: var(--sc-gutter); width: min(360px, calc(100vw - 2 * var(--sc-gutter))); background: #fff; color: #12213a; border-radius: 6px; box-shadow: var(--sc-e3); padding: 10px; display: none; }
+.toc.open { display: block; }
+.toc a { display: grid; grid-template-columns: 44px 1fr; align-items: baseline; padding: 12px 10px; text-decoration: none; border-radius: 4px; }
+.toc a:hover, .toc a:focus-visible { background: var(--paper); }
+.toc a span:first-child { font-family: var(--sc-font-display); color: var(--red); }
+
+/* title page */
+.title { min-height: 100svh; display: grid; align-items: center; padding: 120px 0 var(--sc-8); position: relative; overflow: clip; }
+.title__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: var(--sc-7); align-items: center; }
+.title__meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: var(--sc-6); font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
+.title__meta span { white-space: nowrap; }
+.title h1 { position: relative; z-index: 2; font-size: clamp(2.6rem, 1.3rem + 3.6vw, 4.5rem); line-height: 1.0; }
+@media (min-width: 1101px) { .wrap { width: min(100% - 460px, 70rem); } }
+.title .lede { margin-top: var(--sc-5); color: var(--sc-ink-soft); }
+.title__logo { width: 150px; margin-bottom: var(--sc-7); }
+.title__wm { position: absolute; right: -4vw; bottom: -8vw; width: 46vw; opacity: .06; z-index: 0; pointer-events: none; filter: grayscale(1); }
+.pp-slot { width: min(var(--pp-w) * 1.32, 100%); aspect-ratio: 300 / 408; justify-self: center; }
+
+/* chapter opener */
+.opener { min-height: 64svh; display: flex; align-items: flex-end; padding: 140px 0 var(--sc-8); }
+.opener .num { font-family: var(--sc-font-display); font-size: clamp(1.1rem, 1rem + .4vw, 1.35rem); color: var(--sc-accent); display: block; margin-bottom: var(--sc-4); }
+.opener--silence { min-height: 92svh; }
+
+/* spreads */
+.spread { padding: var(--sc-7) 0 var(--sc-section); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+.cols--wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
+.cols--rev { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.mediacol { position: relative; }
+.mediacol .photo + .photo { margin-top: var(--sc-6); }
+.offset { margin-top: var(--sc-10); }
+.pullnum { font-family: var(--sc-font-display); font-size: clamp(3.4rem, 2.4rem + 4vw, 6rem); line-height: 1; letter-spacing: var(--sc-track-tight); color: var(--sc-accent); font-variant-numeric: tabular-nums; }
+.founders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sc-6); margin-top: var(--sc-8); padding-top: var(--sc-6); border-top: 1px solid var(--sc-hairline); }
+.founders h3 { font-family: var(--sc-font-display); font-weight: 500; font-size: var(--sc-t-lg); margin: 0 0 6px; }
+.projects { margin-top: var(--sc-9); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--sc-7); align-items: end; }
+.proj-list { list-style: none; padding: 0; margin: 0; }
+.proj-list li { display: grid; grid-template-columns: 7.5rem 1fr; gap: var(--sc-4); padding: var(--sc-4) 0; border-top: 1px solid var(--sc-hairline); }
+.proj-list li:last-child { border-bottom: 1px solid var(--sc-hairline); }
+.proj-list b { font-weight: 600; display: block; margin-bottom: 2px; }
+
+/* ledger (skills, requirements) */
+.ledger { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: var(--sc-7); }
+.ledger li { break-inside: avoid; padding: 12px 0; border-top: 1px solid var(--sc-hairline); font-size: var(--sc-t-base); line-height: 1.5; }
+.interest { margin-top: var(--sc-6); display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 20px; border-radius: 999px; border: 1.5px solid currentColor; background: transparent; color: inherit; font: 600 15px var(--sc-font-text); cursor: pointer; transition: background .16s var(--sc-ease-out), color .16s var(--sc-ease-out), transform .12s var(--sc-ease-out); }
+.interest:active { transform: scale(.97); }
+.interest[aria-pressed="true"] { background: var(--sc-ink); color: var(--ground); }
+.interest svg { width: 16px; height: 16px; }
+.interest[aria-pressed="false"] svg path { opacity: 0; }
+
+.bleedfig { margin-top: var(--sc-8); }
+.bleedfig img { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; height: auto; }
+
+/* peak: the European ledger */
+.trips { list-style: none; padding: 0; margin: 0; }
+.trip { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: var(--sc-5); align-items: baseline; padding: clamp(1.1rem, .8rem + 1vw, 1.8rem) 0; border-top: 1px solid var(--sc-hairline); transition: opacity .5s var(--sc-ease-out); }
+.trip:last-child { border-bottom: 1px solid var(--sc-hairline); }
+.trip time { font-family: var(--sc-font-display); font-size: var(--sc-t-xl); font-variant-numeric: tabular-nums; }
+.trip h3 { font-family: var(--sc-font-display); font-weight: 500; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing: var(--sc-track-snug); line-height: 1.08; margin: 0; }
+.trip p { margin: 6px 0 0; color: var(--sc-ink-soft); font-size: var(--sc-t-sm); }
+.trip .tag { font-size: 12px; font-weight: 600; letter-spacing: .05em; border: 1px solid var(--sc-hairline); border-radius: 999px; padding: 4px 10px; white-space: nowrap; color: var(--sc-ink); }
+
+.trip h3::after { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 12px; border-radius: 50%; border: 1.5px solid currentColor; vertical-align: middle; opacity: 0; transform: scale(.6); transition: opacity .3s var(--sc-ease-out), transform .3s var(--sc-ease-out); }
+.trip.done h3::after { opacity: .9; transform: none; background: currentColor; }
+.trips-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sc-7); margin-bottom: var(--sc-8); align-items: end; }
+.viterbo { margin-top: var(--sc-9); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr); gap: var(--sc-6); align-items: end; }
+.viterbo .snaps { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sc-3); }
+.viterbo .snaps img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; height: auto; box-shadow: var(--sc-e2); }
+.viterbo .snaps figure:nth-child(2) { transform: translateY(var(--sc-6)); }
+
+/* after */
+.after { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--sc-8); }
+.after dl { margin: 0; }
+.after dl div { display: grid; grid-template-columns: 11rem 1fr; gap: var(--sc-4); padding: var(--sc-5) 0; border-top: 1px solid var(--sc-hairline); }
+.after dl div:last-child { border-bottom: 1px solid var(--sc-hairline); }
+.after dt { font-family: var(--sc-font-display); font-size: var(--sc-t-lg); }
+.after dd { margin: 0; color: var(--sc-ink-soft); line-height: 1.6; }
+.news { margin-top: var(--sc-10); }
+.news ul { list-style: none; padding: 0; margin: var(--sc-5) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sc-6); }
+.news img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; height: auto; margin-bottom: var(--sc-3); }
+.news a { text-decoration: none; display: block; }
+.news a:hover h3, .news a:focus-visible h3 { text-decoration: underline; }
+.news h3 { font-family: var(--sc-font-display); font-weight: 500; font-size: var(--sc-t-lg); line-height: 1.2; margin: 4px 0 0; }
+
+/* colophon */
+.colophon { padding: var(--sc-9) 0 var(--sc-7); }
+.colo { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+.colo .pp-slot { justify-self: start; margin-top: var(--sc-6); width: min(var(--pp-w) * 1.12, 100%); }
+.colo__line { font-family: var(--sc-font-display); font-size: clamp(1.25rem, 1.1rem + .7vw, 1.7rem); line-height: 1.4; max-width: 30ch; }
+.colo__line a { color: var(--sc-accent); }
+.form { display: grid; gap: var(--sc-4); }
+.form .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sc-4); }
+.form label, .form legend { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--sc-ink); }
+.form input[type=text], .form input[type=tel] { font: 16px var(--sc-font-text); color: #12213a; background: #f6f7f9; border: 1px solid transparent; border-radius: 4px; padding: 12px 14px; min-height: 48px; }
+.form input:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
+.form fieldset { border: 0; padding: 0; margin: 0; }
+.form .seg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.form .seg label { display: block; position: relative; }
+.form .seg input { position: absolute; opacity: 0; inset: 0; }
+.form .seg span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--sc-hairline); border-radius: 999px; font-weight: 600; cursor: pointer; }
+.form .seg input:checked + span { background: var(--sc-ink); color: var(--navy); border-color: var(--sc-ink); }
+.form .seg input:focus-visible + span { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
+.form .chk { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; color: var(--sc-ink-soft); }
+.form .chk input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--red); flex: none; }
+.form .bad { outline: 2px solid var(--sc-accent) !important; outline-offset: 2px; }
+.submit { justify-self: start; min-height: 52px; padding: 14px 28px; border: 0; border-radius: 999px; background: var(--red); color: #fff; font: 600 16px var(--sc-font-text); cursor: pointer; transition: background .16s var(--sc-ease-out), transform .12s var(--sc-ease-out); }
+.submit:hover { background: var(--red-deep); }
+.submit:active { transform: scale(.97); }
+.out:empty { display: none; }
+.out { background: rgba(255,255,255,.06); border: 1px solid var(--sc-hairline); border-radius: 6px; padding: 16px; font-size: 15px; line-height: 1.55; }
+.out pre { white-space: pre-wrap; font: 14px/1.5 var(--sc-font-text); margin: 10px 0; color: var(--sc-ink-soft); }
+.out .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.out .acts a, .out .acts button { min-height: 44px; display: inline-flex; align-items: center; padding: 10px 16px; border-radius: 999px; font: 600 14px var(--sc-font-text); border: 1px solid var(--sc-ink); background: transparent; color: var(--sc-ink); cursor: pointer; text-decoration: none; }
+.imprint { margin-top: var(--sc-9); padding-top: var(--sc-5); border-top: 1px solid var(--sc-hairline); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sc-4); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
+.imprint a { text-decoration: none; }
+
+/* ===== the passport (signature) ===== */
+.pp { position: fixed; z-index: 65; right: 28px; bottom: 28px; width: var(--pp-w); transform-origin: 0 0; will-change: transform; }
+.pp__book { background: #fdfdfb; color: #12213a; border-radius: 10px 14px 14px 10px; padding: 18px 18px 16px; box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 2px 4px hsl(218 45% 14% / .14), 0 18px 40px -8px hsl(218 45% 14% / .32), 0 40px 80px -30px hsl(218 45% 14% / .35); position: relative; background-image: repeating-linear-gradient(135deg, rgba(15,35,64,.025) 0 2px, transparent 2px 9px); }
+.pp__book::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; border-radius: 10px 0 0 10px; background: linear-gradient(90deg, rgba(15,35,64,.18), rgba(15,35,64,0)); }
+.pp__head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px dashed rgba(15,35,64,.28); }
+.pp__head span { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; color: #0f2340; }
+.pp__head img { width: 64px; }
+.pp__count { font-family: var(--sc-font-display); font-size: 15px !important; letter-spacing: 0 !important; font-weight: 500 !important; font-variant-numeric: tabular-nums; }
+.pp__grid { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pp__grid li { aspect-ratio: 1 / .92; border-radius: 4px; display: grid; place-items: center; position: relative; }
+.pp__grid li::before { content: ""; position: absolute; inset: 6px; border: 1px dashed rgba(15,35,64,.14); border-radius: 3px; }
+.pp__grid svg { position: relative; width: 92%; height: auto; opacity: 0; transform: scale(1.35) rotate(var(--rot)); transition: opacity .28s var(--sc-ease-out), transform .38s cubic-bezier(.2, 1.4, .4, 1); }
+.pp__grid li.on svg { opacity: .9; transform: scale(1) rotate(var(--rot)); }
+.pp__grid li.on::before { opacity: 0; }
+.pp__foot { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed rgba(15,35,64,.28); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #4b5872; }
+.pp__foot b { color: #b0262c; font-weight: 600; }
+.pp__next { display: inline-flex; align-items: center; justify-content: center; border: 1.5px dashed #b0262c; color: #b0262c; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 11px; letter-spacing: .1em; text-decoration: none; opacity: 0; transition: opacity .3s var(--sc-ease-out); }
+.pp.full .pp__next { opacity: 1; }
+.pp a.pp__jump { position: absolute; inset: 0; border-radius: 10px; }
+.pp:not(.docked) a.pp__jump { display: none; }
+.pp.docked .pp__next { pointer-events: none; }
+.pp-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* layout breakpoints */
+@media (max-width: 960px) {
+  .cols, .cols--wide, .cols--rev, .trips-intro, .after, .colo, .projects, .viterbo { grid-template-columns: minmax(0, 1fr); }
+  .offset { margin-top: var(--sc-6); }
+  .news ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .news li:nth-child(3) { display: none; }
+}
+@media (max-width: 760px) {
+  :root { --pp-w: 240px; }
+  .title { padding-top: 96px; align-items: start; }
+  .title__grid { grid-template-columns: minmax(0, 1fr); gap: var(--sc-6); }
+  .title__logo { width: 120px; margin-bottom: var(--sc-6); }
+  .d-xl { font-size: clamp(2.6rem, 1.4rem + 7vw, 3.6rem); }
+  .pp-slot { width: min(270px, 78vw); }
+  .ledger { columns: 1; }
+  .founders, .form .two, .news ul { grid-template-columns: minmax(0, 1fr); }
+  .news li:nth-child(3) { display: block; }
+  .trip { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; }
+  .trip time { grid-column: 1 / -1; font-size: var(--sc-t-lg); }
+  .after dl div, .proj-list li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .folio__ch { display: none; }
+  .folio__mark b { font-size: 16px; }
+  .pp { right: 14px; bottom: 14px; }
+  .trips { padding-right: 84px; }
+  .pp { transition: opacity .25s var(--sc-ease-out); }
+  .opener { min-height: 52svh; padding-top: 110px; }
+  .opener--silence { min-height: 80svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp__grid svg { transition: opacity .2s linear; transform: rotate(var(--rot)) !important; }
+}
+
+/* rev 2: compact chapters, passport as the peak's centrepiece */
+.title .wrap { width: min(100% - 2 * var(--sc-gutter), 78rem); }
+.chapter { padding: clamp(5rem, 10vw, 9rem) 0; }
+.ch-head .num { font-family: var(--sc-font-display); font-size: clamp(1.1rem, 1rem + .4vw, 1.35rem); color: var(--sc-accent); display: block; margin-bottom: var(--sc-3); }
+.wide { margin-top: var(--sc-7); }
+.wide img { width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sc-5); margin: var(--sc-7) 0 0; padding-top: var(--sc-5); border-top: 1px solid var(--sc-hairline); }
+.facts dt { font-family: var(--sc-font-display); font-size: clamp(2.2rem, 1.6rem + 2vw, 3.4rem); line-height: 1; color: var(--sc-accent); font-variant-numeric: tabular-nums; }
+.facts dd { margin: 8px 0 0; font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
+.chapter--peak { padding-bottom: clamp(4rem, 8vw, 7rem); }
+.av { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(2rem, 6vw, 6rem); margin-top: var(--sc-7); align-items: start; }
+.av__side { position: sticky; top: 96px; display: grid; justify-items: center; }
+.av .pp-slot { width: min(calc(var(--pp-w) * 1.35), 100%); }
+.trips .trip { grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: var(--sc-4); padding: .72rem 0; }
+.trips .trip time { font-size: var(--sc-t-base); }
+.trips .trip h3 { font-size: clamp(1.15rem, 1rem + .6vw, 1.5rem); }
+.trips .trip p { display: none; }
+.colophon { padding-top: clamp(5rem, 10vw, 8rem); }
+@media (max-width: 960px) { .av { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sc-3); }
+  .av { display: flex; flex-direction: column-reverse; gap: var(--sc-5); }
+  .av__side { top: 72px; z-index: 2; background: var(--red); padding: 8px 0 12px; margin: 0 calc(-1 * var(--sc-gutter)); }
+  .av .pp-slot { width: min(230px, 62vw); }
+  .trips { padding-right: 0; }
+  .trips .trip { grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: 10px; padding: .6rem 0; }
+  .trips .trip time { grid-column: auto; font-size: var(--sc-t-sm); }
+}
+</style>
+</head>
+<body>
+<span data-sc-progress></span>
+<div class="sc-grain" aria-hidden="true"></div>
+
+<header class="folio" id="folio">
+  <a class="folio__mark" href="#kapak"><b>YEDİSU</b><span class="folio__ch" id="folioCh"><em>Aksu</em>Mesleki ve Teknik Anadolu Lisesi</span></a>
+  <div class="folio__r">
+    <button type="button" id="tocBtn" aria-expanded="false" aria-controls="toc">İçindekiler</button>
+    <a class="reg" href="#on-kayit">Ön kayıt</a>
+  </div>
+</header>
+<nav class="toc" id="toc" aria-label="İçindekiler">
+  <a href="#okul"><span>I</span><span>Okul</span></a>
+  <a href="#elektronik"><span>II</span><span>Elektronik Haberleşme</span></a>
+  <a href="#hemsire"><span>III</span><span>Hemşire Yardımcılığı</span></a>
+  <a href="#avrupa"><span>IV</span><span>Avrupa</span></a>
+  <a href="#on-kayit"><span>·</span><span>Ön kayıt ve iletişim</span></a>
+</nav>
+
+<main>
+
+<!-- TITLE PAGE -->
+<section id="kapak" class="title g-paper" data-chapter="" data-chtitle="Mesleki ve Teknik Anadolu Lisesi" data-sc-act="flow">
+  <img class="title__wm" src="assets/logo.png" alt="" aria-hidden="true" data-sc-parallax="-1.6">
+  <div class="wrap title__grid">
+    <div>
+      <img class="title__logo" src="assets/logo.png" alt="Yedisu Eğitim Kurumları" width="1123" height="450">
+      <h1 class="display d-xl">Mesleğini Aksu'da öğren, Avrupa'da uygula.</h1>
+      <p class="lede">Özel Yedisu Mesleki ve Teknik Anadolu Lisesi. İki meslek, dört yıl, on iki yurt dışı programı.</p>
+    </div>
+    <div class="pp-slot" id="slotTop" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- I · OKUL -->
+<section id="okul" class="g-white chapter" data-chapter="I" data-chtitle="Okul" data-sc-act="flow">
+  <div class="wrap cols cols--wide">
+    <div class="stack-lg" data-sc-in data-sc-stagger="70">
+      <header class="ch-head"><span class="num">I</span><h2 class="display d-lg">Okul.</h2></header>
+      <p class="lede">2013'ten bu yana Antalya'da. Deneyimli bir kadro, Avrupa'daki ortak okullar ve Ahilik geleneği: işini iyi yapan, güvenilir insanlar yetiştirmek.</p>
+      <dl class="facts">
+        <div><dt>2013</dt><dd>kuruluş</dd></div>
+        <div><dt>72</dt><dd>evinde bakım gören hasta</dd></div>
+        <div><dt>12</dt><dd>yurt dışı programı</dd></div>
+      </dl>
+    </div>
+    <figure class="photo" data-sc-parallax="-0.9">
+      <img src="assets/okul-binasi.jpg" width="950" height="855" alt="Yedisu Eğitim Kurumları Aksu Kampüsü binası, mavi gökyüzü altında">
+      <figcaption>Aksu Kampüsü, Serik Caddesi.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- II · ELEKTRONİK HABERLEŞME -->
+<section id="elektronik" class="g-navy chapter" data-chapter="II" data-chtitle="Elektronik Haberleşme" data-sc-act="flow">
+  <div class="wrap">
+    <header class="ch-head" data-sc-in><span class="num">II</span><h2 class="display d-lg">Elektronik Haberleşme.</h2></header>
+    <figure class="wide" data-sc-reveal="left" data-sc-reveal-at="0.08 0.36">
+      <img src="assets/haber-yarisma.jpg" width="1200" height="900" alt="Öğrenciler ve öğretmenleri atölyede kablo bağlantısı ve priz montajı yarışmasında">
+    </figure>
+    <div class="cols" style="margin-top:var(--sc-7)">
+      <p class="lede" data-sc-in>Mobil cihaz onarımından uydu ve anten sistemlerine, bina içi haberleşme tesisatına kadar. Mezunlar teknisyen unvanı alır.</p>
+      <div class="stack" data-sc-in>
+        <p class="body soft">Dört yıl boyunca eğitim ücreti devlet tarafından karşılanır. M.T.O.K. kontenjanlarıyla teknoloji fakültelerinin mühendislik programlarına öncelikli yerleşme hakkı.</p>
+        <button type="button" class="interest" data-interest="Elektronik Haberleşme" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Bu bölümle ilgileniyorum</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- III · HEMŞİRE YARDIMCILIĞI -->
+<section id="hemsire" class="g-paper chapter" data-chapter="III" data-chtitle="Hemşire Yardımcılığı" data-sc-act="flow">
+  <div class="wrap cols cols--rev">
+    <figure class="photo" data-sc-parallax="-0.8">
+      <img src="assets/lab-hasta-bakim-1.jpg" width="1024" height="678" alt="Okulun hasta bakım uygulama laboratuvarı: yatak, maket hasta ve sandalyeler">
+      <figcaption>Hasta bakım uygulama laboratuvarı.</figcaption>
+    </figure>
+    <div class="stack-lg" data-sc-in data-sc-stagger="70">
+      <header class="ch-head"><span class="num">III</span><h2 class="display d-lg">Hemşire Yardımcılığı.</h2></header>
+      <p class="lede">Hastanın yanında, hemşirenin gözetiminde: bakım, beslenme, ilk yardım.</p>
+      <p class="body soft">12. sınıfta staj anlaşmalı hastanelerimizde. Mezunlar devlet, özel ve üniversite hastanelerinde çalışır. Giriş için 8. sınıftan mezun olup LGS'ye girmiş olmak yeterli.</p>
+      <button type="button" class="interest" data-interest="Hemşire Yardımcılığı" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Bu bölümle ilgileniyorum</button>
+    </div>
+  </div>
+</section>
+
+<!-- IV · AVRUPA (peak) -->
+<section id="avrupa" class="g-red chapter chapter--peak" data-chapter="IV" data-chtitle="Avrupa" data-sc-act="flow">
+  <div class="wrap">
+    <header class="ch-head" data-sc-in><span class="num">IV</span><h2 class="display d-xl">Avrupa.</h2></header>
+    <p class="lede" data-sc-in style="margin-top:var(--sc-5)">2015'ten bu yana on iki program. Okudukça pasaport doluyor.</p>
+  </div>
+  <div class="wrap av">
+    <ol class="trips" id="trips" aria-label="Yurt dışı programları"></ol>
+    <div class="av__side"><div class="pp-slot" id="slotMid" aria-hidden="true"></div></div>
+  </div>
+</section>
+
+<!-- KOLOFON · close -->
+<section id="on-kayit" class="g-navy colophon" data-chapter="·" data-chtitle="Ön kayıt">
+  <div class="wrap colo">
+    <div>
+      <h2 class="display d-lg">Ön kayıt.</h2>
+      <p class="colo__line" style="margin-top:var(--sc-5)">On iki damga var. Sıradaki sizin olsun: formu doldurun ya da <a href="tel:+902424262507">0242 426 25 07</a> numarasını arayın.</p>
+      <p class="small soft" style="margin-top:var(--sc-4);max-width:40ch">Mezuniyette MEB onaylı diploma, iş yeri açma belgesi ve Europass.</p>
+      <div class="pp-slot" id="slotEnd" aria-hidden="true"></div>
+    </div>
+    <form class="form" id="form" novalidate>
+      <div class="two">
+        <label>Öğrenci adı soyadı<input type="text" name="ogrenci" autocomplete="off"></label>
+        <label>Veli adı soyadı<input type="text" name="veli" autocomplete="name"></label>
+      </div>
+      <div class="two">
+        <label>Telefon<input type="tel" name="telefon" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></label>
+        <label>Okulu ve sınıfı<input type="text" name="okul" placeholder="isteğe bağlı"></label>
+      </div>
+      <fieldset>
+        <legend>İlgilendiğiniz bölüm</legend>
+        <div class="seg" id="seg">
+          <label><input type="radio" name="bolum" value="Elektronik Haberleşme"><span>Elektronik Haberleşme</span></label>
+          <label><input type="radio" name="bolum" value="Hemşire Yardımcılığı"><span>Hemşire Yardımcılığı</span></label>
+          <label><input type="radio" name="bolum" value="Karar vermedim"><span>Karar vermedim</span></label>
+        </div>
+      </fieldset>
+      <label class="chk"><input type="checkbox" name="onay"><span>Bilgilerimin başvurumla ilgili iletişim için kullanılmasını kabul ediyorum.</span></label>
+      <button class="submit" type="submit">Ön kayıt</button>
+      <div class="out" id="out" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+  <div class="wrap imprint">
+    <span>Özel Yedisu Mesleki ve Teknik Anadolu Lisesi · Konak Mah. Serik Cad. No:145/1, Aksu / Antalya</span>
+    <span><a href="tel:+902424262507">0242 426 25 07</a> · <a href="mailto:99955396@meb.k12.tr">99955396@meb.k12.tr</a></span>
+  </div>
+</section>
+
+</main>
+
+<aside class="pp" id="pp" aria-label="Öğrenci pasaportu: okunan yurt dışı programları">
+  <div class="pp__book">
+    <div class="pp__head"><img src="assets/logo.png" alt="" width="1123" height="450"><span>ÖĞRENCİ PASAPORTU</span><span class="pp__count"><b id="ppN">0</b>/12</span></div>
+    <ol class="pp__grid" id="ppGrid"></ol>
+    <div class="pp__foot"><span>Aksu · <b>2013</b></span><a class="pp__next" href="#on-kayit">SIRADAKİ: SİZ</a></div>
+  </div>
+  <a class="pp__jump" href="#avrupa" aria-label="Avrupa bölümüne git"></a>
+  <p class="pp-live" id="ppLive" aria-live="polite"></p>
+</aside>
+
+<script src="scrollcraft.js"></script>
+<script>ScrollCraft.mount(document.body);</script>
+<script>
+{
+  // ---------- the twelve real programmes (school site, "Yurt Dışı Uygulamalı Eğitimler" + news) ----------
+  const TRIPS = [
+    { y: '2015', city: 'Viyana', country: 'Avusturya', when: 'Ağustos 2015', note: 'Eğitim kampı' },
+    { y: '2016', city: 'Milano', country: 'İtalya', when: '31 Ocak – 14 Şubat 2016', note: '', e: 1 },
+    { y: '2017', city: 'Viyana', country: 'Avusturya', when: '2 – 17 Nisan 2017', note: '', e: 1 },
+    { y: '2018', city: 'Gelsenkirchen', country: 'Almanya', when: '7 – 17 Şubat 2018', note: '' },
+    { y: '2018', city: 'Kazakistan', country: '', when: '3 – 24 Mart 2018', note: '' },
+    { y: '2019', city: 'Berlin', country: 'Almanya', when: '4 – 14 Mart 2019', note: '' },
+    { y: '2019', city: 'Kazakistan', country: '', when: '12 – 25 Mart 2019', note: '' },
+    { y: '2019', city: 'Viyana', country: 'Avusturya', when: '28 Nisan – 12 Mayıs 2019', note: '' },
+    { y: '2022', city: 'Gelsenkirchen', country: 'Almanya', when: '7 – 29 Mart 2022', note: '', e: 1 },
+    { y: '2023', city: 'Kazakistan', country: '', when: '10 – 25 Mart 2023', note: '' },
+    { y: 'Son dönem', city: 'Leiria ve Porto', country: 'Portekiz', when: 'İklim değişikliği teması, ormanda saha ölçümleri', note: '', e: 1 },
+    { y: '2026', city: 'Viterbo', country: 'İtalya', when: 'Atölye ve sunumlar, sertifika töreni', note: '', e: 1 }
+  ].map(t => ({ ...t, when: t.when.replace(/ – /g, ' ile ') }));
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const list = document.getElementById('trips');
+  list.innerHTML = TRIPS.map((t, i) => `<li class="trip" data-i="${i}"><time>${esc(t.y)}</time><div><h3>${esc(t.city)}${t.country ? ', ' + esc(t.country) : ''}</h3><p>${esc(t.when)}${t.note ? ' · ' + esc(t.note) : ''}</p></div>${t.e ? '<span class="tag">Erasmus+</span>' : '<span></span>'}</li>`).join('');
+
+  // ---------- stamps: three shapes, two inks, fixed rotations ----------
+  const INK = ['#b0262c', '#0f2340'];
+  const ROT = [-8, 6, -3, 9, -11, 4, -6, 10, -2, 7, -9, 3];
+  const up = s => s.toLocaleUpperCase('tr-TR');
+  const stamp = (t, i) => {
+    const ink = INK[i % 2], shape = i % 3, city = up(t.city.split(' ')[0]);
+    const fs = city.length > 10 ? 9 : city.length > 7 ? 10.5 : 12;
+    const frame = shape === 0
+      ? `<circle cx="50" cy="46" r="40" fill="none" stroke="${ink}" stroke-width="2.4"/><circle cx="50" cy="46" r="34" fill="none" stroke="${ink}" stroke-width="1"/>`
+      : shape === 1
+      ? `<rect x="8" y="12" width="84" height="68" rx="8" fill="none" stroke="${ink}" stroke-width="2.4"/><rect x="13" y="17" width="74" height="58" rx="5" fill="none" stroke="${ink}" stroke-width="1"/>`
+      : `<polygon points="30,8 70,8 92,30 92,62 70,84 30,84 8,62 8,30" fill="none" stroke="${ink}" stroke-width="2.4"/>`;
+    const yr = /^\d{4}$/.test(t.y) ? t.y : 'PORTEKİZ';
+    return `<svg viewBox="0 0 100 92" aria-hidden="true" style="--rot:${ROT[i]}deg">${frame}
+      <text x="50" y="${t.e ? 38 : 44}" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-weight="700" font-size="${fs}" letter-spacing="1" fill="${ink}">${esc(city)}</text>
+      <text x="50" y="${t.e ? 54 : 60}" text-anchor="middle" font-family="Newsreader, serif" font-size="${yr.length > 4 ? 9 : 14}" fill="${ink}">${esc(yr)}</text>
+      ${t.e ? `<text x="50" y="68" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-weight="700" font-size="7.5" letter-spacing="1.2" fill="${ink}">ERASMUS+</text>` : ''}</svg>`;
+  };
+  const grid = document.getElementById('ppGrid');
+  grid.innerHTML = TRIPS.map((t, i) => `<li>${stamp(t, i)}</li>`).join('');
+  const slots = [...grid.children], rows = [...list.children];
+  const pp = document.getElementById('pp'), ppN = document.getElementById('ppN'), ppLive = document.getElementById('ppLive');
+  let pressed = 0;
+
+  // ---------- passport travel: title slot -> dock -> colophon slot ----------
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slotTop = document.getElementById('slotTop'), slotEnd = document.getElementById('slotEnd'), slotMid = document.getElementById('slotMid'), av = document.querySelector('.av'), peak = document.getElementById('avrupa');
+  const fitSlots = () => { const r = (pp.offsetWidth / pp.offsetHeight).toFixed(4); slotTop.style.aspectRatio = r; slotEnd.style.aspectRatio = r; slotMid.style.aspectRatio = r; };
+  fitSlots(); addEventListener('resize', fitSlots); document.fonts && document.fonts.ready.then(fitSlots);
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  let dockW = 0;
+
+  function frame() {
+    const vh = innerHeight, mobile = innerWidth <= 760;
+    const W = pp.offsetWidth;
+    // dock: small in the corner, readable count
+    const dockScale = mobile ? 0.34 : innerWidth <= 1100 ? 0.42 : 0.62;
+    const dockRect = { x: innerWidth - (mobile ? 14 : 28) - W * dockScale, y: vh - (mobile ? 14 : 28) - pp.offsetHeight * dockScale, s: dockScale };
+    const a = slotTop.getBoundingClientRect(), b = slotEnd.getBoundingClientRect();
+    const sA = a.width / W, sB = b.width / W;
+    const tA = reduce ? (a.bottom > vh * 0.35 ? 1 : 0) : ease(clamp(1 - (vh * 0.12 - a.top) / (vh * 0.55)));
+    const tB = reduce ? (b.top < vh * 0.7 ? 1 : 0) : ease(clamp((vh * 0.95 - b.top) / (vh * 0.6)));
+    let x = dockRect.x, y = dockRect.y, s = dockRect.s, rot = 0;
+    if (tA > 0) { x += (a.left - x) * tA; y += (a.top - y) * tA; s += (sA - s) * tA; rot = -4 * tA; }
+    const m = slotMid.getBoundingClientRect(), g = av.getBoundingClientRect(), sM = m.width / W;
+    const tM = reduce ? (g.top < vh * 0.6 && g.bottom > vh * 0.4 ? 1 : 0) : ease(clamp(Math.min((vh * 0.95 - g.top) / (vh * 0.45), (g.bottom - vh * 0.25) / (vh * 0.45))));
+    if (tM > 0) { x += (m.left - x) * tM; y += (m.top - y) * tM; s += (sM - s) * tM; rot = 2 * tM; }
+    if (tB > 0) { x += (b.left - x) * tB; y += (b.top - y) * tB; s += (sB - s) * tB; rot = 3 * tB; }
+    pp.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+    pp.classList.toggle('docked', tA < 0.5 && tB < 0.5 && tM < 0.5);
+    // phones: the docked passport only stays out during the peak chapter, so it never sits on body copy
+    let vis = 1;
+    if (mobile) { const r = peak.getBoundingClientRect(); const inPeak = clamp(Math.min((vh - r.top) / (vh * 0.3), (r.bottom - vh * 0.2) / (vh * 0.3))); vis = Math.max(tA, tB, inPeak); }
+    pp.style.opacity = vis.toFixed(3); pp.style.visibility = vis < 0.02 ? 'hidden' : 'visible';
+
+    // stamps: every row whose top has crossed 62% of the viewport is pressed, permanently
+    let n = pressed;
+    for (let i = pressed; i < rows.length; i++) {
+      if (rows[i].getBoundingClientRect().top < vh * (mobile ? 0.8 : 0.72)) n = i + 1; else break;
+    }
+    if (n > pressed) {
+      for (let i = pressed; i < n; i++) { slots[i].classList.add('on'); rows[i].classList.add('done'); }
+      pressed = n; ppN.textContent = n;
+      const t = TRIPS[n - 1];
+      ppLive.textContent = `Pasaporta damga: ${t.city} ${t.y}. ${n} / 12.`;
+      if (n === 12) pp.classList.add('full');
+    }
+    requestAnimationFrame(frame);
+  }
+  pp.style.right = 'auto'; pp.style.bottom = 'auto'; pp.style.left = '0'; pp.style.top = '0';
+  requestAnimationFrame(frame);
+
+  // ---------- folio: chapter in the margin, inked for its ground ----------
+  const folio = document.getElementById('folio'), ch = document.getElementById('folioCh');
+  const chapters = [...document.querySelectorAll('[data-chapter]')];
+  const GROUND = { 'g-paper': ['#12213a', 'rgba(243,244,241,.86)'], 'g-white': ['#12213a', 'rgba(251,251,250,.86)'], 'g-navy': ['#eef1f6', 'rgba(15,35,64,.7)'], 'g-red': ['#fff7f6', 'rgba(176,38,44,.7)'] };
+  let current = null;
+  const spy = () => {
+    const probe = 40;
+    const sec = chapters.find(s => { const r = s.getBoundingClientRect(); return r.top <= probe && r.bottom > probe; }) || chapters[0];
+    if (sec === current) return; current = sec;
+    const g = Object.keys(GROUND).find(k => sec.classList.contains(k)) || 'g-paper';
+    folio.style.setProperty('--f-ink', GROUND[g][0]); folio.style.setProperty('--f-bg', GROUND[g][1]);
+    const n = sec.dataset.chapter;
+    ch.innerHTML = (n ? `<em>${esc(n)}</em>` : '<em>Aksu</em>') + esc(sec.dataset.chtitle);
+  };
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  const tocBtn = document.getElementById('tocBtn'), toc = document.getElementById('toc');
+  const setToc = o => { toc.classList.toggle('open', o); tocBtn.setAttribute('aria-expanded', o); };
+  tocBtn.addEventListener('click', e => { e.stopPropagation(); setToc(!toc.classList.contains('open')); });
+  toc.addEventListener('click', () => setToc(false));
+  addEventListener('click', e => { if (!toc.contains(e.target)) setToc(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { setToc(false); tocBtn.focus(); } });
+
+  // ---------- interest carries into the form ----------
+  const radios = [...document.querySelectorAll('#seg input')];
+  document.querySelectorAll('[data-interest]').forEach(b => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    document.querySelectorAll('[data-interest]').forEach(o => o.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', String(on));
+    radios.forEach(r => { r.checked = on && r.value === b.dataset.interest; });
+  }));
+
+  // ---------- pre-registration: validate, then hand the text to mail or clipboard ----------
+  const form = document.getElementById('form'), out = document.getElementById('out');
+  const MAIL = '99955396@meb.k12.tr';
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let ok = true;
+    const mark = (el, bad) => { el.classList.toggle('bad', bad); if (bad) ok = false; };
+    mark(form.ogrenci, !form.ogrenci.value.trim());
+    mark(form.veli, !form.veli.value.trim());
+    mark(form.telefon, form.telefon.value.replace(/\D/g, '').length < 10);
+    mark(document.getElementById('seg'), !form.querySelector('[name=bolum]:checked'));
+    mark(form.onay, !form.onay.checked);
+    if (!ok) { out.textContent = 'Lütfen işaretli alanları tamamlayın.'; return; }
+    const d = Object.fromEntries(new FormData(form));
+    const text = [`Öğrenci: ${d.ogrenci}`, `Veli: ${d.veli}`, `Telefon: ${d.telefon}`, `Okulu / sınıfı: ${d.okul || '-'}`, `Bölüm: ${d.bolum}`].join('\n');
+    const href = `mailto:${MAIL}?subject=${encodeURIComponent('Ön kayıt: ' + d.ogrenci)}&body=${encodeURIComponent(text)}`;
+    out.innerHTML = `<strong>Başvurunuz hazır, henüz gönderilmedi.</strong> Okula ulaşması için e-posta ile gönderin ya da 0242 426 25 07'yi arayın.<pre></pre><div class="acts"><a href="${href}">E-posta ile gönder</a><button type="button" data-copy>Metni kopyala</button></div>`;
+    out.querySelector('pre').textContent = text;
+    out.querySelector('[data-copy]').addEventListener('click', async ev => {
+      try { await navigator.clipboard.writeText(text + '\n\nAlıcı: ' + MAIL); ev.target.textContent = 'Kopyalandı'; }
+      catch { ev.target.textContent = 'Kopyalanamadı; metni seçip kopyalayın'; }
+    });
+  });
+}
+</script>
+</body>
+</html>
