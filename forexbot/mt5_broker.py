@@ -1,0 +1,137 @@
+"""MetaTrader 5 baglantisi. Sadece Windows'ta, MT5 terminali acikken calisir.
+
+GUVENLIK: Hesap DEMO degilse baglanti reddedilir.
+"""
+from __future__ import annotations
+
+import logging
+import os
+
+import pandas as pd
+
+from .broker import Position, SymbolSpec
+from .strategy import Side
+
+log = logging.getLogger(__name__)
+
+try:
+    import MetaTrader5 as mt5  # type: ignore
+except ImportError:  # Linux/Mac'te paket yok
+    mt5 = None
+
+TIMEFRAMES = ("M1", "M5", "M15", "M30", "H1", "H4", "D1")
+
+
+class DemoOnlyError(RuntimeError):
+    pass
+
+
+class MT5Broker:
+    def __init__(self) -> None:
+        if mt5 is None:
+            raise RuntimeError(
+                "MetaTrader5 paketi yok. Windows'ta: pip install MetaTrader5"
+            )
+        kwargs = {}
+        if os.environ.get("MT5_LOGIN"):
+            kwargs = {
+                "login": int(os.environ["MT5_LOGIN"]),
+                "password": os.environ.get("MT5_PASSWORD", ""),
+                "server": os.environ.get("MT5_SERVER", ""),
+            }
+        if not mt5.initialize(**kwargs):
+            raise RuntimeError(f"MT5'e baglanilamadi: {mt5.last_error()}")
+        info = mt5.account_info()
+        if info is None:
+            raise RuntimeError("Hesap bilgisi alinamadi. MT5'te giris yaptin mi?")
+        if info.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
+            mt5.shutdown()
+            raise DemoOnlyError(
+                "Bu hesap DEMO degil. Bot sadece demo hesapta calisir, durduruldu."
+            )
+        log.info("Demo hesaba baglanildi: %s (%s) bakiye=%.2f %s",
+                 info.login, info.server, info.balance, info.currency)
+
+    # --- veri ---
+    def closed_bars(self, symbol: str, timeframe: str, count: int) -> pd.DataFrame:
+        if timeframe not in TIMEFRAMES:
+            raise ValueError(f"Gecersiz zaman dilimi: {timeframe}")
+        tf = getattr(mt5, f"TIMEFRAME_{timeframe}")
+        # pos=1: 0. mum henuz kapanmamis olan, onu almiyoruz
+        rates = mt5.copy_rates_from_pos(symbol, tf, 1, count)
+        if rates is None or len(rates) == 0:
+            raise RuntimeError(f"{symbol} verisi alinamadi: {mt5.last_error()}")
+        df = pd.DataFrame(rates)
+        df["time"] = pd.to_datetime(df["time"], unit="s", utc=True)
+        return df[["time", "open", "high", "low", "close", "tick_volume"]]
+
+    def equity(self) -> float:
+        return float(mt5.account_info().equity)
+
+    def spec(self, symbol: str) -> SymbolSpec:
+        if not mt5.symbol_select(symbol, True):
+            raise RuntimeError(f"Sembol bulunamadi: {symbol}")
+        s = mt5.symbol_info(symbol)
+        return SymbolSpec(s.trade_tick_size, s.trade_tick_value,
+                          s.volume_min, s.volume_max, s.volume_step, s.digits)
+
+    def position(self, symbol: str, magic: int) -> Position | None:
+        for p in mt5.positions_get(symbol=symbol) or ():
+            if p.magic == magic:
+                side: Side = "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL"
+                return Position(p.ticket, side, p.volume, p.price_open)
+        return None
+
+    # --- emirler ---
+    def _filling(self, symbol: str) -> int:
+        mode = mt5.symbol_info(symbol).filling_mode
+        if mode & 1:
+            return mt5.ORDER_FILLING_FOK
+        if mode & 2:
+            return mt5.ORDER_FILLING_IOC
+        return mt5.ORDER_FILLING_RETURN
+
+    def _send(self, request: dict) -> bool:
+        result = mt5.order_send(request)
+        if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+            log.error("Emir reddedildi: %s / %s", result, mt5.last_error())
+            return False
+        log.info("Emir tamam: ticket=%s fiyat=%s", result.order, result.price)
+        return True
+
+    def open(self, symbol: str, side: Side, volume: float, sl: float, tp: float, magic: int) -> bool:
+        tick = mt5.symbol_info_tick(symbol)
+        digits = mt5.symbol_info(symbol).digits
+        return self._send({
+            "action": mt5.TRADE_ACTION_DEAL,
+            "symbol": symbol,
+            "volume": volume,
+            "type": mt5.ORDER_TYPE_BUY if side == "BUY" else mt5.ORDER_TYPE_SELL,
+            "price": tick.ask if side == "BUY" else tick.bid,
+            "sl": round(sl, digits),
+            "tp": round(tp, digits),
+            "deviation": 20,
+            "magic": magic,
+            "comment": "forexbot",
+            "type_time": mt5.ORDER_TIME_GTC,
+            "type_filling": self._filling(symbol),
+        })
+
+    def close(self, symbol: str, pos: Position, magic: int) -> bool:
+        tick = mt5.symbol_info_tick(symbol)
+        return self._send({
+            "action": mt5.TRADE_ACTION_DEAL,
+            "symbol": symbol,
+            "volume": pos.volume,
+            "type": mt5.ORDER_TYPE_SELL if pos.side == "BUY" else mt5.ORDER_TYPE_BUY,
+            "position": pos.ticket,
+            "price": tick.bid if pos.side == "BUY" else tick.ask,
+            "deviation": 20,
+            "magic": magic,
+            "comment": "forexbot kapat",
+            "type_time": mt5.ORDER_TIME_GTC,
+            "type_filling": self._filling(symbol),
+        })
+
+    def shutdown(self) -> None:
+        mt5.shutdown()

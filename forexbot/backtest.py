@@ -1,0 +1,130 @@
+"""Gecmis veriyle test. Botla ayni strateji ve lot hesabini kullanir.
+
+Varsayimlar (bilerek kotumser):
+- Sinyal mum kapanisinda, giris bir sonraki mumun acilisinda.
+- Ayni mumda hem SL hem TP degerse once SL'nin vurdugu kabul edilir.
+- Her islemde spread maliyeti odenir.
+- Kar/zarar kotasyon para biriminde (EURUSD icin USD) hesaplanir.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import pandas as pd
+
+from .config import Config
+from .risk import position_size
+from .strategy import add_indicators, signal_at, stop_levels
+
+CONTRACT = 100_000  # 1 lot
+
+
+@dataclass
+class Trade:
+    side: str
+    entry_time: pd.Timestamp
+    entry: float
+    exit_time: pd.Timestamp
+    exit: float
+    lots: float
+    pnl: float
+    reason: str
+
+
+@dataclass
+class Result:
+    start_equity: float
+    end_equity: float
+    trades: list[Trade] = field(default_factory=list)
+    max_drawdown: float = 0.0
+
+    def summary(self) -> str:
+        n = len(self.trades)
+        wins = [t for t in self.trades if t.pnl > 0]
+        gross_win = sum(t.pnl for t in wins)
+        gross_loss = -sum(t.pnl for t in self.trades if t.pnl <= 0)
+        pf = gross_win / gross_loss if gross_loss else float("inf")
+        ret = self.end_equity / self.start_equity - 1
+        return "\n".join([
+            f"Islem sayisi   : {n}",
+            f"Kazanan oran   : {len(wins) / n:.1%}" if n else "Kazanan oran   : -",
+            f"Baslangic      : {self.start_equity:,.2f}",
+            f"Bitis          : {self.end_equity:,.2f}",
+            f"Toplam getiri  : {ret:+.2%}",
+            f"Kar faktoru    : {pf:.2f}  (1'in altinda = zarar eden strateji)",
+            f"En buyuk dusus : {self.max_drawdown:.2%}",
+        ])
+
+
+def run_backtest(
+    bars: pd.DataFrame,
+    cfg: Config,
+    start_equity: float = 10_000.0,
+    spread: float = 0.00010,
+    tick_size: float = 0.00001,
+) -> Result:
+    ind = add_indicators(bars.reset_index(drop=True), cfg)
+    tick_value = tick_size * CONTRACT
+    equity = peak = start_equity
+    res = Result(start_equity, start_equity)
+    pos = None  # dict
+
+    def close_pos(i: int, price: float, reason: str) -> None:
+        nonlocal equity, pos
+        direction = 1 if pos["side"] == "BUY" else -1
+        pnl = (price - pos["entry"]) * direction * pos["lots"] * CONTRACT
+        equity += pnl
+        res.trades.append(Trade(pos["side"], pos["time"], pos["entry"],
+                                ind["time"].iat[i], price, pos["lots"], pnl, reason))
+        pos = None
+
+    for i in range(len(ind)):
+        hi, lo = ind["high"].iat[i], ind["low"].iat[i]
+        if pos:
+            if pos["side"] == "BUY":
+                if lo <= pos["sl"]:
+                    close_pos(i, pos["sl"], "SL")
+                elif hi >= pos["tp"]:
+                    close_pos(i, pos["tp"], "TP")
+            else:
+                if hi >= pos["sl"]:
+                    close_pos(i, pos["sl"], "SL")
+                elif lo <= pos["tp"]:
+                    close_pos(i, pos["tp"], "TP")
+
+        peak = max(peak, equity)
+        res.max_drawdown = max(res.max_drawdown, 1 - equity / peak)
+
+        sig = signal_at(ind, i, cfg)
+        if sig is None or i + 1 >= len(ind):
+            continue
+        if pos and pos["side"] == sig.side:
+            continue
+        nxt = ind["open"].iat[i + 1]
+        if pos:
+            close_pos(i + 1, nxt, "ters-sinyal")
+        # spread: alista ask (yukari), satista bid (asagi) aleyhimize
+        entry = nxt + spread if sig.side == "BUY" else nxt - spread
+        sl, tp = stop_levels(sig.side, entry, sig.atr, cfg)
+        lots = position_size(equity, cfg.risk_per_trade, abs(entry - sl),
+                             tick_size, tick_value, 0.01, 100.0, 0.01)
+        if lots > 0:
+            pos = {"side": sig.side, "entry": entry, "sl": sl, "tp": tp,
+                   "lots": lots, "time": ind["time"].iat[i + 1]}
+
+    if pos:
+        close_pos(len(ind) - 1, ind["close"].iat[-1], "test-sonu")
+    res.end_equity = equity
+    peak = max(peak, equity)
+    res.max_drawdown = max(res.max_drawdown, 1 - equity / peak)
+    return res
+
+
+def load_csv(path: str) -> pd.DataFrame:
+    df = pd.read_csv(path)
+    df.columns = [c.strip().lower() for c in df.columns]
+    missing = {"time", "open", "high", "low", "close"} - set(df.columns)
+    if missing:
+        raise ValueError(f"CSV'de eksik sutun(lar): {', '.join(sorted(missing))}")
+    df["time"] = pd.to_datetime(df["time"], utc=True)
+    return df.sort_values("time").reset_index(drop=True)

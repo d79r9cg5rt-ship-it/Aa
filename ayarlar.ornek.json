@@ -1,0 +1,10 @@
+{
+  "symbol": "EURUSD",
+  "timeframe": "H1",
+  "ema_fast": 20,
+  "ema_slow": 50,
+  "sl_atr": 2.0,
+  "tp_atr": 3.0,
+  "risk_per_trade": 0.01,
+  "max_daily_loss": 0.03
+}

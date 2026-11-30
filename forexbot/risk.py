@@ -1,0 +1,50 @@
+"""Pozisyon buyuklugu ve gunluk zarar korumasi."""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from datetime import date
+
+
+def position_size(
+    equity: float,
+    risk_fraction: float,
+    stop_distance: float,
+    tick_size: float,
+    tick_value: float,
+    vol_min: float,
+    vol_max: float,
+    vol_step: float,
+) -> float:
+    """Stop'a takilirsa equity*risk_fraction kadar kaybettirecek lot.
+
+    Minimum lot bile riski asiyorsa 0 doner (islem acilmaz).
+    """
+    if stop_distance <= 0 or tick_size <= 0 or tick_value <= 0:
+        return 0.0
+    loss_per_lot = stop_distance / tick_size * tick_value
+    raw = equity * risk_fraction / loss_per_lot
+    lots = math.floor(raw / vol_step + 1e-9) * vol_step
+    lots = min(lots, vol_max)
+    if lots < vol_min:
+        return 0.0
+    decimals = max(0, -int(math.floor(math.log10(vol_step))))
+    return round(lots, decimals)
+
+
+@dataclass
+class DailyLossGuard:
+    max_daily_loss: float
+    _day: date | None = None
+    _start_equity: float = 0.0
+    tripped: bool = field(default=False)
+
+    def check(self, today: date, equity: float) -> bool:
+        """Islem yapmak serbestse True, gunluk limit asildiysa False."""
+        if today != self._day:
+            self._day = today
+            self._start_equity = equity
+            self.tripped = False
+        if equity <= self._start_equity * (1 - self.max_daily_loss):
+            self.tripped = True
+        return not self.tripped
