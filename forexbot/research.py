@@ -7,7 +7,9 @@ demo hesapta canli izlemeyle dogrulanmalidir.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, replace
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -102,4 +104,33 @@ def format_table(rows: list[Row]) -> str:
                      "Gecenleri once demo hesapta haftalarca izleyin.")
     else:
         lines.append("Hicbir kombinasyon gecemedi: bu stratejilerle surekli kar beklenmemeli.")
+    return "\n".join(lines)
+
+
+def pick_portfolio(rows: list[Row]) -> list[dict]:
+    """Gecen kombinasyonlardan her sembol icin en saglam olani (iki donemin kotusu en iyi)."""
+    best: dict[str, Row] = {}
+    for r in rows:
+        if not r.passed:
+            continue
+        score = min(r.dev.pf, r.oos.pf)
+        if r.symbol not in best or score > min(best[r.symbol].dev.pf, best[r.symbol].oos.pf):
+            best[r.symbol] = r
+    return [{"symbol": r.symbol, "strategy": r.strategy, "timeframe": r.timeframe}
+            for r in sorted(best.values(), key=lambda r: r.symbol)]
+
+
+def apply_portfolio(rows: list[Row], settings_path: str) -> str:
+    port = pick_portfolio(rows)
+    if not port:
+        return ("Hicbir kombinasyon gecmedi; ayarlar DEGISTIRILMEDI. "
+                "Bot mevcut ayarlarla calismaya devam eder.")
+    path = Path(settings_path)
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    data["portfolio"] = port
+    Config(**data).validate()
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    lines = [f"{settings_path} guncellendi. Bot su kombinasyonlarla calisacak:"]
+    lines += [f"  - {e['symbol']} / {e['strategy']} / {e['timeframe']}" for e in port]
+    lines.append("Degisikligin gecerli olmasi icin botu yeniden baslat (durdur.bat, sonra baslat.bat).")
     return "\n".join(lines)

@@ -86,6 +86,22 @@ Bu komut 3 stratejiyi EURUSD, GBPUSD, USDJPY, AUDUSD ve XAUUSD'de, H1 ve H4 zama
 
 Rastgele veride bile tek bir dönemde iyi görünen sonuçlar çıkabiliyor. "GECTI" diyen bir kombinasyon bile önce demo hesapta haftalarca izlenmeli.
 
+### Testi geçenleri otomatik uygulama (portföy)
+```
+python -m forexbot arastir --uygula
+```
+Araştırmayı çalıştırır ve testi geçen kombinasyonları `ayarlar.json` dosyasına **portföy** olarak yazar. Her enstrüman için en sağlam olan kombinasyon seçilir. Bot bundan sonra bu enstrümanların hepsinde aynı anda işlem yapar. Her enstrüman ayrı bir pozisyon taşır ve her işlem ayrı ayrı %1 risk alır. Günlük %3 zarar limiti hesabın tamamı için geçerlidir.
+
+Hiçbir kombinasyon geçmezse ayarlar **değiştirilmez**.
+
+Elle de yazılabilir:
+```json
+"portfolio": [
+  {"symbol": "XAUUSD", "strategy": "donchian", "timeframe": "H4"},
+  {"symbol": "GBPUSD", "strategy": "ema_cross", "timeframe": "H1"}
+]
+```
+
 ## Güncelleme
 Yeni bir sürüm yayınlandığında:
 1. `durdur.bat` dosyasına çift tıkla (bot çalışıyorsa).

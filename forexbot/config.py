@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
 
 
@@ -26,6 +26,23 @@ class Config:
     stop_file: str = "STOP"        # bu dosya varsa bot durur
     state_file: str = "durum.json" # yeniden baslamada hatirlanacak durum
     bars: int = 300
+    # Bos degilse bot bu listedeki her kombinasyonda ayni anda islem yapar.
+    # Ornek: [{"symbol": "XAUUSD", "strategy": "donchian", "timeframe": "H4"}]
+    portfolio: list = field(default_factory=list)
+
+    def entries(self) -> list["Config"]:
+        """Calistirilacak her (sembol, strateji, zaman) icin ayri bir Config."""
+        if not self.portfolio:
+            return [self]
+        out = []
+        for i, e in enumerate(self.portfolio):
+            sym, strat, tf = e["symbol"].upper(), e["strategy"], e["timeframe"].upper()
+            out.append(replace(
+                self, symbol=sym, strategy=strat, timeframe=tf, portfolio=[],
+                magic=self.magic + i + 1,
+                state_file=f"durum_{sym}_{strat}_{tf}.json",
+            ))
+        return out
 
     @classmethod
     def load(cls, path: str | Path | None) -> "Config":
@@ -42,6 +59,15 @@ class Config:
 
     def validate(self) -> None:
         from .strategy import STRATEGIES
+        seen = set()
+        for e in self.portfolio:
+            if not isinstance(e, dict) or set(e) != {"symbol", "strategy", "timeframe"}:
+                raise ValueError('portfolio ogeleri {"symbol", "strategy", "timeframe"} olmali')
+            if e["symbol"].upper() in seen:
+                raise ValueError(f"portfolio'da ayni sembol iki kez var: {e['symbol']}")
+            seen.add(e["symbol"].upper())
+            replace(self, symbol=e["symbol"], strategy=e["strategy"],
+                    timeframe=e["timeframe"].upper(), portfolio=[]).validate()
         if self.strategy not in STRATEGIES:
             raise ValueError(f"strategy su degerlerden biri olmali: {', '.join(STRATEGIES)}")
         if self.timeframe not in TIMEFRAME_MINUTES:

@@ -8,3 +8,5 @@ STOP
 .env
 durum.json
 durum.json.tmp
+durum_*.json
+durum_*.json.tmp

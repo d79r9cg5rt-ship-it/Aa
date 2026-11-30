@@ -36,6 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--yil", type=float, default=3, help="kac yillik veri (varsayilan 3)")
     a.add_argument("--zamanlar", default="H1,H4")
     a.add_argument("--semboller", default="EURUSD,GBPUSD,USDJPY,AUDUSD,XAUUSD")
+    a.add_argument("--uygula", action="store_true",
+                   help="testi gecen kombinasyonlari ayarlar.json'a portfoy olarak yaz")
     args = p.parse_args(argv)
 
     logging.basicConfig(
@@ -83,6 +85,10 @@ def main(argv: list[str] | None = None) -> int:
                     rows += evaluate(bars, replace(cfg, symbol=sym, timeframe=tf), sym, spread)
             print()
             print(format_table(rows))
+            if args.uygula:
+                from .research import apply_portfolio
+                print()
+                print(apply_portfolio(rows, args.ayarlar))
         elif args.komut == "karsilastir":
             from .backtest import compare
             from .config import TIMEFRAME_MINUTES
@@ -103,9 +109,9 @@ def main(argv: list[str] | None = None) -> int:
             df.to_csv(args.cikti, index=False)
             print(f"{len(df)} mum kaydedildi: {args.cikti}")
         else:
-            from .bot import Bot
+            from .bot import Bot, run_bots
             try:
-                Bot(broker, cfg).run()
+                run_bots([Bot(broker, c) for c in cfg.entries()])
             except KeyboardInterrupt:
                 logging.info("Ctrl+C: bot durduruldu (acik pozisyon SL/TP ile korunuyor).")
             except DemoOnlyError as e:

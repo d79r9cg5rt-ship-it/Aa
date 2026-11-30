@@ -101,32 +101,47 @@ class Bot:
         ok = b.open(cfg.symbol, sig.side, volume, sl, tp, cfg.magic)
         return f"acildi-{sig.side}" if ok else "acma-hatasi"
 
+    @property
+    def name(self) -> str:
+        return f"{self.cfg.symbol}/{self.cfg.strategy}/{self.cfg.timeframe}"
+
     def run(self) -> None:
-        log.info("Bot basladi: %s %s. Durdurmak icin Ctrl+C ya da '%s' dosyasi olustur.",
-                 self.cfg.symbol, self.cfg.timeframe, self.cfg.stop_file)
-        warned = False
-        while True:
-            if self.stop_requested():
-                log.warning("'%s' dosyasi bulundu, bot durduruluyor "
-                            "(acik pozisyon SL/TP ile korunuyor).", self.cfg.stop_file)
-                return
+        run_bots([self])
+
+
+def run_bots(bots: list[Bot], max_loops: int | None = None) -> None:
+    """Tum botlari ayni dongude calistirir. Ilk botun stop_file/poll ayari kullanilir."""
+    first = bots[0].cfg
+    log.info("Bot basladi: %s. Durdurmak icin Ctrl+C ya da '%s' dosyasi olustur.",
+             ", ".join(b.name for b in bots), first.stop_file)
+    warned = False
+    loops = 0
+    while max_loops is None or loops < max_loops:
+        loops += 1
+        if bots[0].stop_requested():
+            log.warning("'%s' dosyasi bulundu, bot durduruluyor "
+                        "(acik pozisyonlar SL/TP ile korunuyor).", first.stop_file)
+            return
+        for bot in bots:
             try:
-                result = self.step()
+                result = bot.step()
                 if result == "algo-trading-kapali":
                     if not warned:
                         log.warning("MT5'te 'Algo Trading' kapali! Ust menuden ac. Islem yapilmiyor.")
                         warned = True
-                elif result != "yeni-mum-yok":
+                    break
+                if result != "yeni-mum-yok":
                     warned = False
-                    log.info("Kontrol: %s", result)
+                    log.info("%s: %s", bot.name, result)
             except DemoOnlyError:
                 raise
             except Exception:  # baglanti kopmasi vb. botu oldurmesin
-                log.exception("Hata, %s sn sonra tekrar denenecek", self.cfg.poll_seconds)
-                reconnect = getattr(self.broker, "reconnect", None)
+                log.exception("%s: hata, %s sn sonra tekrar denenecek", bot.name, first.poll_seconds)
+                reconnect = getattr(bot.broker, "reconnect", None)
                 if reconnect:
                     try:
                         reconnect()
                     except Exception:
                         log.exception("Yeniden baglanma basarisiz")
-            time.sleep(self.cfg.poll_seconds)
+                break
+        time.sleep(first.poll_seconds)
