@@ -1,25 +1,32 @@
-# Yedisu Eğitim Kurumları – Aksu Kampüsü (yeni site taslağı)
+# Yedisu Eğitim Kurumları – Aksu Kampüsü (yeni site)
 
-https://yedisumtal.yedisuokullari.k12.tr içeriğinden hazırlanmış, tek sayfalık, hızlı ve mobil uyumlu statik site.
+https://yedisumtal.yedisuokullari.k12.tr içeriğinden hazırlanmış, kurumsal tasarımlı, mobil uyumlu statik site.
+Kurulum gerekmez: `index.html` dosyasını tarayıcıda açın.
+
+## Sayfalar (adres sonundaki #...)
+Ana sayfa, `#kurumsal`, `#elektronik-haberlesme`, `#hemsire-yardimciligi`, `#avrupa`, `#haberler`
+(her haber `#haber-...`), `#rehberlik`, `#mtok`, `#iletisim` / `#on-kayit`.
 
 ## Dosyalar
-- `index.html` – tüm bölümler (Kurumsal, Bölümler, Avrupa Vizyonu, Mezunlar, 7su Günlüğü, Rehberlik, Ön Kayıt/İletişim)
-- `styles.css` – tasarım (logo renkleri: lacivert + Yedisu kırmızısı)
-- `script.js` – mobil menü, aktif menü, kaydırma animasyonları, ön kayıt formu
-- `img/` – mevcut siteden alınıp küçültülmüş görseller (toplam ~1 MB)
+- `index.html` – sayfaların içeriği
+- `styles.css` – tasarım (lacivert, beyaz, logodaki Yedisu kırmızısı; Source Serif / Source Sans)
+- `script.js` – sayfa geçişleri, menü, haber verileri (`NEWS` dizisi), ön kayıt formu
+- `img/` – okulun kendi fotoğrafları (küçültülmüş)
 
-## Önizleme
-`index.html` dosyasını tarayıcıda açmanız yeterli. Kurulum gerekmez.
+## Yeni haber eklemek
+`script.js` içindeki `NEWS` dizisinin başına bir kayıt ekleyin, görseli `img/` klasörüne koyun.
 
 ## Yayına almadan önce
-- **Ön kayıt formu** şimdilik başvuruyu e-posta uygulamasıyla `99955396@meb.k12.tr` adresine hazırlar.
-  Doğrudan gönderim için bir form servisi (ör. WordPress Contact Form 7, Formspree) bağlanmalı.
-- KVKK aydınlatma metni bağlantısı eklenmeli.
-- Haber kartları ve rehberlik bağlantıları şu an mevcut sitedeki sayfalara gidiyor.
-- Haber tarihleri görsel yükleme tarihlerinden alınmıştır; kontrol edin.
+- Ön kayıt formu başvuruyu hazırlar; okula ulaşması için veli "E-posta ile gönder"e basar.
+  Doğrudan gelmesi için bir form servisi bağlanmalı.
+- KVKK aydınlatma metni eklenmeli.
+- Haber tarihleri görsellerin yüklendiği aydan alındı; kontrol edin.
+- Haber metinlerinde öğrenci adları bilerek kullanılmadı.
 
 ## Mevcut sitede fark edilen sorunlar
-- Üst bardaki telefon bağlantısı `tel:(800) 123-4567` (şablondan kalma) – arama yanlış numaraya gidiyor.
+- Üst bardaki telefon bağlantısı `tel:(800) 123-4567` (şablondan kalma).
 - Elektronik Haberleşme "İncele" butonu bozuk adrese gidiyor (`/hbaerlesme-sistemleri/`).
-- Sayfa başlığında yazım hatası: "Yedisu Eğitim Kurumlar".
-- "oalrak" yazım hatası (Haberleşme Sistemleri sayfası); sosyal paylaşım açıklaması boş.
+- Adres tutarsız: İletişim sayfasında "No:145/1", haber sayfalarının üst kısmında "No:285".
+- C.I.T.Y. haberinde doldurulmamış yer tutucu: "[Buraya TwinSpace linkinizi ekleyin]".
+- Okul adı farklı yerlerde farklı: "Mesleki ve Teknik Anadolu Lisesi" / "Teknoloji ve Sağlık Lisesi".
+- Sayfa başlığında "Yedisu Eğitim Kurumlar", Haberleşme sayfasında "oalrak" yazım hataları.
