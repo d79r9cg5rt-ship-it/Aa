@@ -11,6 +11,7 @@ class ScriptedBroker:
     def __init__(self, bars, scripts):
         self.bars, self.scripts = bars, list(scripts)
         self.pos, self.profits, self.opened, self.closed = None, [], [], 0
+        self.equity = lambda: 10_000.0
 
     def spec(self, symbol):
         return SymbolSpec(0.00001, 1.0, 0.01, 100, 0.01, 5)
@@ -81,3 +82,28 @@ def test_refuses_when_old_test_position_open(bars_factory):
     b.pos, b.profits = Position(1, "BUY", 0.01, 1.1), [0.0]
     with pytest.raises(RuntimeError):
         run(b, 1)
+
+
+def test_unlimited_mode_stops_on_loss_brake(bars_factory):
+    b = ScriptedBroker(bars_factory(np.linspace(1.1, 1.101, 60)), [[0.1]] * 100)
+    eq = iter([10_000, 10_000, 10_000, 9_400] + [9_400] * 10)
+    b.equity = lambda: next(eq)
+    c = Clock()
+    res = run_quick_test(b, "EURUSD", 0, 999, timeout_s=10, poll_s=1, sleep=c.sleep, clock=c,
+                         max_loss=0.05)
+    assert len(res) == 2  # 3. turda bakiye %6 dusuk -> fren
+
+
+def test_retries_when_open_fails(bars_factory):
+    b = ScriptedBroker(bars_factory(np.linspace(1.1, 1.101, 60)), [[0.2]])
+    b.equity = lambda: 10_000
+    real_open, calls = b.open, []
+
+    def flaky(*a):
+        calls.append(1)
+        return False if len(calls) == 1 else real_open(*a)
+    b.open = flaky
+    c = Clock()
+    res = run_quick_test(b, "EURUSD", 1, 999, timeout_s=10, poll_s=1, sleep=c.sleep, clock=c,
+                         retry_s=60)
+    assert len(res) == 1 and len(calls) == 2 and c.t >= 60

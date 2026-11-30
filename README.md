@@ -104,7 +104,7 @@ Elle de yazılabilir:
 
 ## Yüksek riskli komutlar (sadece demo)
 - `python -m forexbot islem-ac --risk 0.30` → Stratejinin son sinyali yönünde **hemen** tek bir işlem açar. Bu örnekte işlem başına risk bakiyenin %30'u.
-- `python -m forexbot hizli-test` → En küçük lotla 10 işlem açar, her birini kâra geçtiği an kapatır. Emir akışını test etmek için var, kazanç stratejisi değildir.
+- `python -m forexbot hizli-test` → En küçük lotla 10 işlem açar, her birini kâra geçtiği an kapatır. `--adet 0` verilirse durmadan devam eder. Başlangıca göre %5 kayıpta (`--max-kayip`) kendini durdurur. Emir akışını test etmek için var, kazanç stratejisi değildir.
 - Normal botun %2'den yüksek riskle çalışması için `ayarlar.json` dosyasına `"yuksek_risk": true` ekleyin.
 
 ⚠️ İşlem başına %30 riskle üst üste 3 kayıp hesabın yaklaşık %65'ini götürür. Gerçek hesapta kullanmayın. Bot zaten gerçek hesapta çalışmayı reddediyor.

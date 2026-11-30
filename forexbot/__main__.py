@@ -39,7 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--uygula", action="store_true",
                    help="testi gecen kombinasyonlari ayarlar.json'a portfoy olarak yaz")
     h = sub.add_parser("hizli-test", help="kucuk lotla art arda islem acip kara gecince kapat (demo)")
-    h.add_argument("--adet", type=int, default=10)
+    h.add_argument("--adet", type=int, default=10, help="0 = durmadan devam et")
+    h.add_argument("--max-kayip", type=float, default=0.05, help="bu kadar kayipta dur (0.05 = %%5)")
     h.add_argument("--sembol", default="EURUSD")
     h.add_argument("--zaman-asimi", type=int, default=600, help="saniye; kara gecmezse kapat")
     o = sub.add_parser("islem-ac", help="stratejinin son sinyali yonunde hemen tek islem ac (demo)")
@@ -75,8 +76,13 @@ def main(argv: list[str] | None = None) -> int:
             print(open_one(broker, cfg.entries()[0], args.risk))
         elif args.komut == "hizli-test":
             from .quicktest import TEST_MAGIC_OFFSET, run_quick_test, summary
-            res = run_quick_test(broker, args.sembol.upper(), args.adet,
-                                 cfg.magic + TEST_MAGIC_OFFSET, args.zaman_asimi)
+            res = []
+            try:
+                res = run_quick_test(broker, args.sembol.upper(), args.adet,
+                                     cfg.magic + TEST_MAGIC_OFFSET, args.zaman_asimi,
+                                     max_loss=args.max_kayip, results_out=res)
+            except KeyboardInterrupt:
+                print("\nCtrl+C: durduruldu. (Acik test islemi varsa SL/TP ile korunuyor.)")
             print()
             print(summary(res))
         elif args.komut == "arastir":

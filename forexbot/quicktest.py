@@ -43,12 +43,21 @@ def run_quick_test(
     poll_s: float = 2.0,
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
+    max_loss: float = 0.05,
+    retry_s: float = 60,
+    results_out: list[QuickResult] | None = None,
 ) -> list[QuickResult]:
+    """count=0: durmadan devam eder (Ctrl+C ya da kayip freni ile durur)."""
     spec = broker.spec(symbol)
-    results: list[QuickResult] = []
+    results: list[QuickResult] = results_out if results_out is not None else []
     if broker.position(symbol, magic):
         raise RuntimeError("Onceki testten acik pozisyon var; once MT5'ten kapat.")
-    while len(results) < count:
+    start_equity = broker.equity()
+    failures = 0
+    while count == 0 or len(results) < count:
+        if broker.equity() <= start_equity * (1 - max_loss):
+            log.warning("Kayip freni: bakiye baslangica gore %%%.0f dustu, durduruluyor.", max_loss * 100)
+            break
         bars = broker.closed_bars(symbol, "M1", 50)
         last = bars.iloc[-1]
         side = "BUY" if last["close"] >= last["open"] else "SELL"
@@ -56,10 +65,17 @@ def run_quick_test(
         price = float(last["close"])
         sl, tp = (price - dist, price + 3 * dist) if side == "BUY" else (price + dist, price - 3 * dist)
         no = len(results) + 1
-        log.info("Test %d/%d: %s %s %.2f lot aciliyor", no, count, side, symbol, spec.vol_min)
+        log.info("Islem %d%s: %s %s %.2f lot aciliyor", no, f"/{count}" if count else "",
+                 side, symbol, spec.vol_min)
         if not broker.open(symbol, side, spec.vol_min, sl, tp, magic):
-            log.error("Emir acilamadi, test durduruldu.")
-            break
+            failures += 1
+            if count and failures >= 3:
+                log.error("Emir 3 kez acilamadi, test durduruldu.")
+                break
+            log.warning("Emir acilamadi, %.0f sn sonra tekrar denenecek.", retry_s)
+            sleep(retry_s)
+            continue
+        failures = 0
         start, last_profit = clock(), 0.0
         while True:
             sleep(poll_s)
