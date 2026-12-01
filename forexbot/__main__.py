@@ -45,6 +45,13 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--zaman-asimi", type=int, default=600, help="saniye; kara gecmezse kapat")
     o = sub.add_parser("islem-ac", help="stratejinin son sinyali yonunde hemen tek islem ac (demo)")
     o.add_argument("--risk", type=float, default=0.30, help="bakiyenin kesri, orn 0.30 = %%30")
+    sc = sub.add_parser("scalp", help="altin 1 dk momentum kirilimi, 3-5 dk islemler (demo)")
+    sc.add_argument("--backtest", action="store_true", help="canli islem yerine gecmis veriyle olc")
+    sc.add_argument("--gun", type=int, default=30, help="backtest icin kac gunluk M1 verisi")
+    sc.add_argument("--risk", type=float, default=0.05, help="islem basina risk (0.05 = %%5)")
+    sc.add_argument("--max-kayip", type=float, default=0.20, help="bu kadar toplam kayipta dur")
+    sc.add_argument("--sembol", default="XAUUSD")
+    sc.add_argument("--spread", type=float, default=0.30, help="backtest spread'i (fiyat cinsinden)")
     args = p.parse_args(argv)
 
     logging.basicConfig(
@@ -71,7 +78,33 @@ def main(argv: list[str] | None = None) -> int:
         logging.error("%s", e)
         return 2  # baslat.bat bunu gorunce yeniden denemez
     try:
-        if args.komut == "islem-ac":
+        if args.komut == "scalp":
+            from . import scalper
+            from .research import Stats
+            sym = args.sembol.upper()
+            if not 0 < args.risk <= 0.30:
+                raise SystemExit("--risk 0 ile 0.30 arasinda olmali")
+            if args.backtest:
+                bars = broker.closed_bars(sym, "M1", int(args.gun * 1440 * 5 / 7))
+                days = (bars["time"].iat[-1] - bars["time"].iat[0]).days
+                rs = scalper.backtest(bars, args.spread)
+                st = Stats.from_r(rs, args.risk)
+                half = len(rs) // 2
+                a, b = Stats.from_r(rs[:half], args.risk), Stats.from_r(rs[half:], args.risk)
+                print(f"{sym} M1, ~{days} gun, spread={args.spread}, islem basina risk %{args.risk*100:.0f}")
+                print(f"Islem: {st.trades}  Kazanan: {st.win_rate:.0%}  Kar faktoru: {st.pf:.2f}")
+                print(f"Toplam getiri: {st.ret:+.1%}  En buyuk dusus: {st.max_dd:.1%}")
+                print(f"Ilk yari KF {a.pf:.2f} ({a.ret:+.1%}) | Ikinci yari KF {b.pf:.2f} ({b.ret:+.1%})")
+                print("Kar faktoru 1'in altindaysa strateji maliyetler dahil zarar ettirmis demektir.")
+            else:
+                trades = []
+                try:
+                    scalper.run_live(broker, sym, args.risk, cfg.magic + scalper.SCALP_MAGIC_OFFSET,
+                                     max_loss=args.max_kayip, trades_out=trades)
+                except KeyboardInterrupt:
+                    print("\nCtrl+C: durduruldu. (Acik islem varsa SL/TP ile korunuyor.)")
+                print(scalper.summary(trades))
+        elif args.komut == "islem-ac":
             from .oneshot import open_one
             print(open_one(broker, cfg.entries()[0], args.risk))
         elif args.komut == "hizli-test":
