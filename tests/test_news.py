@@ -113,3 +113,30 @@ def test_seen_is_persisted(tmp_path):
     bot.poll()
     bot2, _ = make_bot(tmp_path, [h], lambda: t)
     assert "z" in bot2.seen
+
+
+def test_gold_and_euro_scoring_directions():
+    g, e = news.PROFILES["altin"], news.PROFILES["euro"]
+    assert news.score_for("Missile attack escalates war in the Middle East", g) >= 2
+    assert news.score_for("Fed signals rate hikes as dollar rises", g) <= -2
+    assert news.score_for("Ceasefire agreed, gold falls", g) <= -2
+    assert news.score_for("Football results from the weekend", g) == 0
+    assert news.score_for("ECB's Lagarde signals further hikes", e) >= 2
+    assert news.score_for("Fed's Powell hints at rate cuts", e) >= 2
+    assert news.score_for("Dollar rises after strong data; euro falls", e) <= -2
+    assert news.score_for("Bitcoin ETF approved", e) == 0
+
+
+def test_run_dispatches_world_news_to_gold_not_crypto(tmp_path):
+    t = datetime(2026, 12, 1, 10, 2, tzinfo=timezone.utc).timestamp()
+    pub = datetime(2026, 12, 1, 10, 1, tzinfo=timezone.utc)
+    batches = [[], [news.Headline("BBC World", "Missile attack sparks war fears, crisis deepens", "w", pub),
+                    news.Headline("CoinDesk", "Exchange hacked, bitcoin stolen", "c", pub)]]
+    brokers = {sym: PriceBroker() for sym in ("BTCUSD", "XAUUSD")}
+    bots = [news.NewsBot(brokers[p.symbol], p.symbol, i, trade=True, threshold=p.threshold,
+                         profile=p, log_path=str(tmp_path / "k.csv"),
+                         seen_path=str(tmp_path / f"s{i}.json"), clock=lambda: t)
+            for i, p in enumerate([news.PROFILES["kripto"], news.PROFILES["altin"]])]
+    news.run(bots, poll_s=0, sleep=lambda s: None, fetch=lambda: batches.pop(0), max_loops=2)
+    assert [o[0] for o in brokers["XAUUSD"].opened] == ["BUY"]   # savas -> altin al
+    assert [o[0] for o in brokers["BTCUSD"].opened] == ["SELL"]  # hack -> btc sat

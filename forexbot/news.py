@@ -24,11 +24,19 @@ from .risk import cap_by_margin, position_size
 
 log = logging.getLogger(__name__)
 
-FEEDS = {
+CRYPTO_FEEDS = {
     "CoinDesk": "https://www.coindesk.com/arc/outboundfeeds/rss/",
     "Cointelegraph": "https://cointelegraph.com/rss",
     "Decrypt": "https://decrypt.co/feed",
 }
+WORLD_FEEDS = {
+    "BBC World": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "BBC Business": "https://feeds.bbci.co.uk/news/business/rss.xml",
+    "CNBC Economy": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
+    "FXStreet": "https://www.fxstreet.com/rss/news",
+    "ForexLive": "https://www.forexlive.com/feed/news",
+}
+FEEDS = {**CRYPTO_FEEDS, **WORLD_FEEDS}
 NEWS_MAGIC_OFFSET = 600
 HORIZONS = (5, 15, 60)  # dakika
 LOG_FILE = "haber_kayit.csv"
@@ -50,14 +58,67 @@ NEGATIVE = {
 }
 ASSET_WORDS = r"\b(bitcoin|btc|crypto|ether|ethereum|eth)\b"
 
+# Altin: guvenli liman + faiz/dolar etkisi
+GOLD_RULES = {
+    r"\b(war|invasion|missile|airstrike|attack(s|ed)?|conflict|escalat\w*)\b": 2,
+    r"\b(crisis|recession|turmoil|panic|default)\b": 2,
+    r"\b(rate cuts?|cuts? rates?|dovish|easing)\b": 2,
+    r"\b(weak(er)? dollar|dollar (falls|slides|weakens|slumps))\b": 2,
+    r"\b(inflation (rises|jumps|surges|hotter)|hot inflation)\b": 1,
+    r"\b(central banks? buy\w* gold|gold (rall|surg|jump|soar)\w*)\b": 2,
+    r"\b(rate hikes?|hikes? rates?|hawkish|tightening)\b": -2,
+    r"\b(strong(er)? dollar|dollar (rises|gains|jumps|strengthens|rallies))\b": -2,
+    r"\b(ceasefire|truce|peace (deal|talks|agreement))\b": -2,
+    r"\b(gold (fall|slump|drop|tumbl|plung)\w*)\b": -2,
+}
+GOLD_WORDS = r"\b(gold|xau|fed|federal reserve|powell|dollar|inflation|rates?|war|ceasefire|crisis|recession|geopolitic\w*|treasur\w*|yields?)\b"
+
+# EUR/USD: ECB vs Fed, bolgesel veriler
+EUR_RULES = {
+    r"\b(ecb|lagarde)\b.*\b(hike|hikes|hawkish|raise\w*)\b": 2,
+    r"\b(fed|federal reserve|powell)\b.*\b(cut|cuts|dovish|pause)\b": 2,
+    r"\b(euro (rises|gains|jumps|climbs|rallies))\b": 2,
+    r"\b(dollar (falls|slides|weakens|slumps))\b": 2,
+    r"\b(us|u\.s\.) (jobs|payrolls|gdp|data)\b.*\b(miss|weak|slow\w*|fall\w*)\b": 1,
+    r"\b(eurozone|euro area|germany|german)\b.*\b(growth|expands|beats|rebound\w*)\b": 1,
+    r"\b(ecb|lagarde)\b.*\b(cut|cuts|dovish|eas\w*)\b": -2,
+    r"\b(fed|federal reserve|powell)\b.*\b(hike|hikes|hawkish|raise\w*)\b": -2,
+    r"\b(euro (falls|slides|weakens|drops|slumps))\b": -2,
+    r"\b(dollar (rises|gains|jumps|strengthens|rallies))\b": -2,
+    r"\b(eurozone|euro area|germany|german)\b.*\b(recession|contract\w*|shrink\w*|slump\w*)\b": -1,
+    r"\b(us|u\.s\.) (jobs|payrolls|gdp|data)\b.*\b(beat\w*|strong|surg\w*|jump\w*)\b": -1,
+}
+EUR_WORDS = r"\b(euro|eur|ecb|lagarde|eurozone|euro area|fed|federal reserve|powell|dollar|germany|german)\b"
+
+
+@dataclass(frozen=True)
+class Profile:
+    name: str
+    symbol: str
+    relevance: str
+    rules: dict
+    feeds: tuple
+    threshold: int
+    magic_offset: int
+
+
+PROFILES = {
+    "kripto": Profile("Kripto haber", "BTCUSD", ASSET_WORDS, {**POSITIVE, **NEGATIVE},
+                      tuple(CRYPTO_FEEDS), 3, 600),
+    "altin": Profile("Altin haber", "XAUUSD", GOLD_WORDS, GOLD_RULES, tuple(WORLD_FEEDS), 2, 610),
+    "euro": Profile("Euro haber", "EURUSD", EUR_WORDS, EUR_RULES, tuple(WORLD_FEEDS), 2, 620),
+}
+
+
+def score_for(title: str, prof: Profile) -> int:
+    t = title.lower()
+    if not re.search(prof.relevance, t):
+        return 0
+    return sum(w for pat, w in prof.rules.items() if re.search(pat, t))
+
 
 def score_headline(title: str) -> int:
-    t = title.lower()
-    if not re.search(ASSET_WORDS, t):
-        return 0
-    s = sum(w for pat, w in POSITIVE.items() if re.search(pat, t))
-    s += sum(w for pat, w in NEGATIVE.items() if re.search(pat, t))
-    return s
+    return score_for(title, PROFILES["kripto"])
 
 
 @dataclass
@@ -120,7 +181,9 @@ class NewsBot:
                  risk: float = 0.01, threshold: int = 3, max_age_min: float = 10,
                  hold_min: float = 60, log_path: str = LOG_FILE, seen_path: str = SEEN_FILE,
                  fetch: Callable[[], list[Headline]] = fetch_all,
-                 clock: Callable[[], float] = time.time):
+                 clock: Callable[[], float] = time.time,
+                 profile: Profile | None = None):
+        self.profile = profile or PROFILES["kripto"]
         self.b, self.symbol, self.magic = broker, symbol, magic
         self.trade, self.risk, self.threshold = trade, risk, threshold
         self.max_age_min, self.hold_min = max_age_min, hold_min
@@ -144,11 +207,15 @@ class NewsBot:
         self.seen_path.write_text(json.dumps(sorted(self.seen)[-5000:]))
 
     # --- tek tur ---
-    def poll(self) -> list[str]:
+    def poll(self, items: list[Headline] | None = None) -> list[str]:
         events = []
         now = self.clock()
         fresh = []
-        for h in self.fetch():
+        if items is None:
+            items = self.fetch()
+        for h in items:
+            if h.source not in self.profile.feeds and h.source in FEEDS:
+                continue
             if h.link in self.seen:
                 continue
             self.seen.add(h.link)
@@ -161,14 +228,14 @@ class NewsBot:
         self._save_seen()
 
         for h, age in fresh:
-            s = score_headline(h.title)
+            s = score_for(h.title, self.profile)
             if s == 0:
                 continue
             p0 = current_price(self.b, self.symbol)
-            row = {"zaman": datetime.fromtimestamp(now, timezone.utc).isoformat(timespec="seconds"),
+            row = {"enstruman": self.symbol, "zaman": datetime.fromtimestamp(now, timezone.utc).isoformat(timespec="seconds"),
                    "kaynak": h.source, "baslik": h.title[:200], "puan": s,
                    "gecikme_dk": round(age, 1), "fiyat": p0}
-            log.info("HABER [%+d] %s: %s (%.1f dk once)", s, h.source, h.title, age)
+            log.info("%s HABER [%+d] %s: %s (%.1f dk once)", self.symbol, s, h.source, h.title, age)
             events.append(f"haber {s:+d}")
             self.pending.append(Pending(row, now, p0))
             if self.trade and abs(s) >= self.threshold:
@@ -222,14 +289,25 @@ class NewsBot:
             self.opened_at = None
 
 
-def run(bot: NewsBot, poll_s: float = 30, sleep: Callable[[float], None] = time.sleep) -> None:
-    log.info("Haber botu basladi (%s, mod=%s). Durdurmak icin Ctrl+C.",
-             bot.symbol, "ISLEM" if bot.trade else "GOZLEM")
-    while True:
+def run(bots: list[NewsBot] | NewsBot, poll_s: float = 30,
+        sleep: Callable[[float], None] = time.sleep, fetch: Callable[[], list[Headline]] = fetch_all,
+        max_loops: int | None = None) -> None:
+    bots = bots if isinstance(bots, list) else [bots]
+    log.info("Haber botu basladi: %s (mod=%s). Durdurmak icin Ctrl+C.",
+             ", ".join(b.symbol for b in bots), "ISLEM" if bots[0].trade else "GOZLEM")
+    loops = 0
+    while max_loops is None or loops < max_loops:
+        loops += 1
         try:
-            bot.poll()
+            items = fetch()      # her turda tek indirme, tum enstrumanlara dagit
         except Exception:
-            log.exception("Haber turu hata verdi, devam ediliyor")
+            log.exception("Haberler indirilemedi")
+            items = []
+        for bot in bots:
+            try:
+                bot.poll(items)
+            except Exception:
+                log.exception("%s haber turu hata verdi, devam ediliyor", bot.symbol)
         sleep(poll_s)
 
 
@@ -241,10 +319,12 @@ def report(log_path: str = LOG_FILE) -> str:
     if not rows:
         return "Henuz kayit yok."
     lines = [f"{len(rows)} haber kaydi (puanli). Haber yonunde islem acilsaydi ortalama getiri:",
-             f"{'Puan':<12}{'Adet':>6}" + "".join(f"{f'{m} dk':>10}" for m in HORIZONS)]
-    groups = {"guclu (|3+|)": [r for r in rows if abs(int(r["puan"])) >= 3],
-              "zayif (|1-2|)": [r for r in rows if abs(int(r["puan"])) < 3],
-              "hepsi": rows}
+             f"{'Grup':<16}{'Adet':>6}" + "".join(f"{f'{m} dk':>10}" for m in HORIZONS)]
+    groups = {}
+    for sym in sorted({r.get("enstruman", "BTCUSD") for r in rows}):
+        rs = [r for r in rows if r.get("enstruman", "BTCUSD") == sym]
+        groups[f"{sym} guclu"] = [r for r in rs if abs(int(r["puan"])) >= 3]
+        groups[f"{sym} hepsi"] = rs
     for name, rs in groups.items():
         if not rs:
             continue
@@ -252,7 +332,7 @@ def report(log_path: str = LOG_FILE) -> str:
         for m in HORIZONS:
             vals = [float(r[f"getiri_{m}dk_%"]) for r in rs if r.get(f"getiri_{m}dk_%")]
             cells.append(f"{sum(vals) / len(vals):>+9.3f}%" if vals else f"{'-':>10}")
-        lines.append(f"{name:<12}{len(rs):>6}" + "".join(cells))
+        lines.append(f"{name:<16}{len(rs):>6}" + "".join(cells))
     lines += ["", "Pozitif degerler: haber yonunde fiyat hareket etmis (haberle islem kazandirabilirdi).",
               "Spread'i (BTC'de genelde ~%0.02-0.05) gecmeyen getiri pratikte kazandirmaz.",
               "En az 50-100 haber kaydi olmadan karar vermeyin."]

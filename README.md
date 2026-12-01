@@ -111,11 +111,11 @@ Elle de yazılabilir:
 
 ⚠️ İşlem başına %30 riskle üst üste 3 kayıp hesabın yaklaşık %65'ini götürür. Gerçek hesapta kullanmayın. Bot zaten gerçek hesapta çalışmayı reddediyor.
 
-## Kripto haber botu
-CoinDesk, Cointelegraph ve Decrypt'in RSS akışlarını 30 saniyede bir okur. Başlıkları anahtar kelimelerle puanlar: "ETF onayı" +3, "hack" −3 gibi. Sadece Bitcoin, Ethereum ya da kripto geçen başlıklara puan verir.
+## Haber botu (Bitcoin, Altın, EUR/USD)
+Kripto için CoinDesk, Cointelegraph ve Decrypt'in; altın ve EUR/USD için BBC, CNBC, FXStreet ve ForexLive'ın RSS akışlarını 30 saniyede bir okur. Başlıkları anahtar kelimelerle puanlar: "ETF onayı" +3, "hack" −3 gibi. Sadece Bitcoin, Ethereum ya da kripto geçen başlıklara puan verir.
 - `haber_gozlem.bat` → **İşlem açmaz.** Her haberden sonra BTCUSD fiyatının 5, 15 ve 60 dakikada ne yaptığını `haber_kayit.csv` dosyasına yazar.
 - `haber_rapor.bat` → "Haber yönünde işlem açsaydık ortalama ne kazanırdık?" sorusunu cevaplar.
-- `haber_islem.bat` → Puanı ±3 ve üstü olan haberde haber yönünde işlem açar. %1 risk, SL 2×ATR(M5), TP 3×ATR, en geç 60 dakikada kapatır. Sadece demo.
+- `haber_islem.bat` → Üç enstrümanda birden çalışır. Güçlü haberde (kriptoda ±3, altın ve EUR/USD'de ±2 puan) haber yönünde işlem açar. Altın için savaş, kriz ve faiz indirimi yükseliş, faiz artırımı, güçlü dolar ve ateşkes düşüş yönünde puanlanır. EUR/USD için ECB'nin faiz artırımı ve Fed'in faiz indirimi yükseliş, tersi düşüş yönünde puanlanır. %1 risk, SL 2×ATR(M5), TP 3×ATR, en geç 60 dakikada kapatır. Sadece demo.
 
 Önce **gözlem modunu birkaç gün** çalıştırın. Rapor, spread'i geçen pozitif bir getiri göstermiyorsa işlem modu da para kaybettirir.
 

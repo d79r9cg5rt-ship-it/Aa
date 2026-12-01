@@ -57,8 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     hb = sub.add_parser("haber", help="kripto haberlerini anlik oku; gozlem ya da islem modu")
     hb.add_argument("--islem", action="store_true", help="islem modu (varsayilan: sadece gozlem)")
     hb.add_argument("--risk", type=float, default=0.01)
-    hb.add_argument("--sembol", default="BTCUSD")
-    hb.add_argument("--esik", type=int, default=3, help="islem icin gereken en dusuk |puan|")
+    hb.add_argument("--varliklar", default="kripto,altin,euro", help="kripto, altin, euro")
     sub.add_parser("haber-rapor", help="gozlem kayitlarindan haber etkisini olc")
     args = p.parse_args(argv)
 
@@ -95,12 +94,24 @@ def main(argv: list[str] | None = None) -> int:
             from . import news
             if not 0 < args.risk <= 0.30:
                 raise SystemExit("--risk 0 ile 0.30 arasinda olmali")
-            sym = args.sembol.upper()
-            broker.price(sym)  # sembol var mi? yoksa net hata ver
-            bot = news.NewsBot(broker, sym, cfg.magic + news.NEWS_MAGIC_OFFSET,
-                               trade=args.islem, risk=args.risk, threshold=args.esik)
+            bots = []
+            for key in [k.strip().lower() for k in args.varliklar.split(",")]:
+                if key not in news.PROFILES:
+                    raise SystemExit(f"Bilinmeyen varlik: {key} (kripto, altin, euro)")
+                prof = news.PROFILES[key]
+                try:
+                    broker.price(prof.symbol)
+                except Exception as e:
+                    print(f"{prof.symbol} atlaniyor: {e}")
+                    continue
+                bots.append(news.NewsBot(broker, prof.symbol, cfg.magic + prof.magic_offset,
+                                         trade=args.islem, risk=args.risk,
+                                         threshold=prof.threshold, profile=prof,
+                                         seen_path=f"haber_gorulen_{key}.json"))
+            if not bots:
+                raise SystemExit("Hicbir enstruman icin fiyat alinamadi.")
             try:
-                news.run(bot)
+                news.run(bots)
             except KeyboardInterrupt:
                 print("\nDurduruldu.")
         elif args.komut == "rapor":
