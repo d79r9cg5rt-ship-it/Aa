@@ -54,6 +54,12 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--spread", type=float, default=0.30, help="backtest spread'i (fiyat cinsinden)")
     rp = sub.add_parser("rapor", help="bot bazinda islem raporu")
     rp.add_argument("--gun", type=int, default=7, help="son kac gun (varsayilan 7)")
+    hb = sub.add_parser("haber", help="kripto haberlerini anlik oku; gozlem ya da islem modu")
+    hb.add_argument("--islem", action="store_true", help="islem modu (varsayilan: sadece gozlem)")
+    hb.add_argument("--risk", type=float, default=0.01)
+    hb.add_argument("--sembol", default="BTCUSD")
+    hb.add_argument("--esik", type=int, default=3, help="islem icin gereken en dusuk |puan|")
+    sub.add_parser("haber-rapor", help="gozlem kayitlarindan haber etkisini olc")
     args = p.parse_args(argv)
 
     logging.basicConfig(
@@ -66,6 +72,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.zaman:
         cfg.timeframe = args.zaman.upper()
         cfg.validate()
+
+    if args.komut == "haber-rapor":
+        from .news import report
+        print(report())
+        return 0
 
     if args.komut == "backtest":
         from .backtest import load_csv, run_backtest
@@ -80,7 +91,19 @@ def main(argv: list[str] | None = None) -> int:
         logging.error("%s", e)
         return 2  # baslat.bat bunu gorunce yeniden denemez
     try:
-        if args.komut == "rapor":
+        if args.komut == "haber":
+            from . import news
+            if not 0 < args.risk <= 0.30:
+                raise SystemExit("--risk 0 ile 0.30 arasinda olmali")
+            sym = args.sembol.upper()
+            broker.price(sym)  # sembol var mi? yoksa net hata ver
+            bot = news.NewsBot(broker, sym, cfg.magic + news.NEWS_MAGIC_OFFSET,
+                               trade=args.islem, risk=args.risk, threshold=args.esik)
+            try:
+                news.run(bot)
+            except KeyboardInterrupt:
+                print("\nDurduruldu.")
+        elif args.komut == "rapor":
             from datetime import datetime, timedelta, timezone
             from .report import build_report
             since = datetime.now(timezone.utc) - timedelta(days=args.gun)

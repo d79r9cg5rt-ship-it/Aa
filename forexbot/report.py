@@ -5,7 +5,7 @@ from collections import defaultdict
 
 from .config import Config
 
-OFFSET_NAMES = {700: "Scalp (M1)", 800: "Tek islem", 900: "Hizli test"}
+OFFSET_NAMES = {600: "Haber botu", 700: "Scalp (M1)", 800: "Tek islem", 900: "Hizli test"}
 
 
 def bot_names(cfg: Config) -> dict[int, str]:

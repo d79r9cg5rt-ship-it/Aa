@@ -101,6 +101,13 @@ class MT5Broker:
         df["time"] = pd.to_datetime(df["time"], unit="s", utc=True)
         return df[["time", "open", "high", "low", "close", "tick_volume"]]
 
+    def price(self, symbol: str) -> float:
+        mt5.symbol_select(symbol, True)
+        tick = mt5.symbol_info_tick(symbol)
+        if tick is None or tick.bid <= 0:
+            raise RuntimeError(f"{symbol} fiyati alinamadi (sembol yok ya da piyasa kapali)")
+        return (tick.bid + tick.ask) / 2
+
     def current_spread(self, symbol: str) -> float:
         tick = mt5.symbol_info_tick(symbol)
         return float(tick.ask - tick.bid)
