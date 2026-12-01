@@ -12,3 +12,4 @@ durum_*.json
 durum_*.json.tmp
 haber_kayit.csv
 haber_gorulen*.json
+piyasa_tarama.csv

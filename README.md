@@ -119,6 +119,9 @@ Kripto için CoinDesk, Cointelegraph ve Decrypt'in; altın ve EUR/USD için BBC,
 
 Önce **gözlem modunu birkaç gün** çalıştırın. Rapor, spread'i geçen pozitif bir getiri göstermiyorsa işlem modu da para kaybettirir.
 
+## Kripto piyasa tarayıcısı
+`piyasa_tara.bat` → 14 kripto borsasındaki (Binance, Coinbase, Kraken, OKX, Bybit, BtcTurk, Paribu ve diğerleri) herkese açık Bitcoin fiyatlarını dakikada bir okur. Borsalar arası farkları gösterir ve `piyasa_tarama.csv` dosyasına kaydeder. Türk lirası fiyatları aynı borsanın USDT/TRY kuruyla dolara çevrilir. **İşlem yapmaz**, hesap ya da anahtar gerektirmez.
+
 ## Rapor
 `rapor.bat` dosyasına çift tıklayın: Son 7 günün işlemlerini bot bot gösterir (işlem sayısı, kazanma oranı, ortalama kazanç/kayıp, kar faktörü, toplam). Her botun günlük %3 zarar limiti **sadece kendi** işlemlerine bakar, başka botun kayıpları onu durdurmaz.
 

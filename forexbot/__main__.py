@@ -58,6 +58,8 @@ def main(argv: list[str] | None = None) -> int:
     hb.add_argument("--islem", action="store_true", help="islem modu (varsayilan: sadece gozlem)")
     hb.add_argument("--risk", type=float, default=0.01)
     hb.add_argument("--varliklar", default="kripto,altin,euro", help="kripto, altin, euro")
+    pt = sub.add_parser("piyasa-tara", help="bircok kripto borsasinin BTC fiyatini karsilastir")
+    pt.add_argument("--sure", type=int, default=60, help="kac saniyede bir tara")
     sub.add_parser("haber-rapor", help="gozlem kayitlarindan haber etkisini olc")
     args = p.parse_args(argv)
 
@@ -71,6 +73,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.zaman:
         cfg.timeframe = args.zaman.upper()
         cfg.validate()
+
+    if args.komut == "piyasa-tara":
+        from . import scanner
+        try:
+            scanner.run(args.sure)
+        except KeyboardInterrupt:
+            print("\nDurduruldu.")
+        return 0
 
     if args.komut == "haber-rapor":
         from .news import report
