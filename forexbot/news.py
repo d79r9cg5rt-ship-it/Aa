@@ -149,12 +149,30 @@ def parse_rss(xml_text: str, source: str) -> list[Headline]:
     return out
 
 
-def fetch_all(timeout: float = 10) -> list[Headline]:
+def _ssl_context():
+    """Windows'ta eksik ara sertifikalar yuzunden SSL hatasini onlemek icin certifi kullan."""
+    import ssl
+    try:
+        import certifi  # type: ignore
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl.create_default_context()
+
+
+_SSL = None
+
+
+def fetch_all(timeout: float = 10, names=None) -> list[Headline]:
+    global _SSL
+    if _SSL is None:
+        _SSL = _ssl_context()
     items = []
     for name, url in FEEDS.items():
+        if names is not None and name not in names:
+            continue
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (newsbot)"})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with urllib.request.urlopen(req, timeout=timeout, context=_SSL) as r:
                 items += parse_rss(r.read().decode("utf-8", "replace"), name)
         except Exception as e:  # bir kaynak cokse digerleri devam etsin
             log.warning("%s okunamadi: %s", name, e)
@@ -290,9 +308,12 @@ class NewsBot:
 
 
 def run(bots: list[NewsBot] | NewsBot, poll_s: float = 30,
-        sleep: Callable[[float], None] = time.sleep, fetch: Callable[[], list[Headline]] = fetch_all,
+        sleep: Callable[[float], None] = time.sleep, fetch: Callable[[], list[Headline]] | None = None,
         max_loops: int | None = None) -> None:
     bots = bots if isinstance(bots, list) else [bots]
+    if fetch is None:   # sadece calisan enstrumanlarin kaynaklarini indir
+        needed = {f for b in bots for f in b.profile.feeds}
+        fetch = lambda: fetch_all(names=needed)
     log.info("Haber botu basladi: %s (mod=%s). Durdurmak icin Ctrl+C.",
              ", ".join(b.symbol for b in bots), "ISLEM" if bots[0].trade else "GOZLEM")
     loops = 0

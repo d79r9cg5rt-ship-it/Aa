@@ -140,3 +140,9 @@ def test_run_dispatches_world_news_to_gold_not_crypto(tmp_path):
     news.run(bots, poll_s=0, sleep=lambda s: None, fetch=lambda: batches.pop(0), max_loops=2)
     assert [o[0] for o in brokers["XAUUSD"].opened] == ["BUY"]   # savas -> altin al
     assert [o[0] for o in brokers["BTCUSD"].opened] == ["SELL"]  # hack -> btc sat
+
+
+def test_ssl_context_uses_certifi():
+    import certifi, ssl
+    ctx = news._ssl_context()
+    assert isinstance(ctx, ssl.SSLContext) and ctx.verify_mode == ssl.CERT_REQUIRED
