@@ -25,6 +25,7 @@ TYPICAL_SPREAD = {
     "USDJPY": 0.015,
     "AUDUSD": 0.00012,
     "XAUUSD": 0.30,
+    # Kripto: broker'a gore cok degisir; listede yoksa broker'in anlik spread'i kullanilir
 }
 
 MIN_TRADES = 20      # her donemde en az bu kadar islem
