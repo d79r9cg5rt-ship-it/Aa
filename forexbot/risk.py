@@ -38,6 +38,7 @@ class DailyLossGuard:
     _day: date | None = None
     _start_equity: float = 0.0
     tripped: bool = field(default=False)
+    tripped_own: bool = field(default=False)   # bu botun kendi kaybiyla mi tetiklendi
 
     def check(self, today: date, equity: float) -> bool:
         """Islem yapmak serbestse True, gunluk limit asildiysa False."""
@@ -49,14 +50,28 @@ class DailyLossGuard:
             self.tripped = True
         return not self.tripped
 
+    def check_own(self, today: date, equity: float, own_pnl_today: float) -> bool:
+        """Sadece bu botun bugunku kar/zararina bakar (diger botlarin kayiplari sayilmaz)."""
+        if today != self._day:
+            self._day = today
+            self._start_equity = equity
+            self.tripped = False
+        if self.tripped and not self.tripped_own:
+            self.tripped = False   # eski (hesap bazli) kontrolden kalan, baska botlarin kaybi
+        if own_pnl_today <= -self.max_daily_loss * self._start_equity:
+            self.tripped = self.tripped_own = True
+        return not self.tripped
+
     def to_dict(self) -> dict:
         return {"day": self._day.isoformat() if self._day else None,
-                "start_equity": self._start_equity, "tripped": self.tripped}
+                "start_equity": self._start_equity, "tripped": self.tripped,
+                "tripped_own": self.tripped_own}
 
     def restore(self, d: dict) -> None:
         self._day = date.fromisoformat(d["day"]) if d.get("day") else None
         self._start_equity = float(d.get("start_equity", 0.0))
         self.tripped = bool(d.get("tripped", False))
+        self.tripped_own = bool(d.get("tripped_own", False))
 
 
 def cap_by_margin(broker, symbol: str, side: str, volume: float, vol_min: float,

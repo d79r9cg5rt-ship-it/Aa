@@ -111,6 +111,9 @@ Elle de yazılabilir:
 
 ⚠️ İşlem başına %30 riskle üst üste 3 kayıp hesabın yaklaşık %65'ini götürür. Gerçek hesapta kullanmayın. Bot zaten gerçek hesapta çalışmayı reddediyor.
 
+## Rapor
+`rapor.bat` dosyasına çift tıklayın: Son 7 günün işlemlerini bot bot gösterir (işlem sayısı, kazanma oranı, ortalama kazanç/kayıp, kar faktörü, toplam). Her botun günlük %3 zarar limiti **sadece kendi** işlemlerine bakar, başka botun kayıpları onu durdurmaz.
+
 ## Güncelleme
 Yeni bir sürüm yayınlandığında:
 1. `durdur.bat` dosyasına çift tıkla (bot çalışıyorsa).

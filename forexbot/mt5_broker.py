@@ -116,6 +116,28 @@ class MT5Broker:
             return float("inf")
         return acc.margin_free * share / per_lot
 
+    def deals(self, since, until=None) -> list[dict]:
+        """Hesaptaki islem kayitlari (bot raporu icin sade sozluk listesi)."""
+        from datetime import datetime, timedelta, timezone
+        until = until or datetime.now(timezone.utc) + timedelta(days=1)
+        out = []
+        for d in mt5.history_deals_get(since, until) or ():
+            if d.symbol == "":          # para yatirma vb.
+                continue
+            out.append({
+                "time": d.time, "symbol": d.symbol, "magic": d.magic,
+                "closing": d.entry in (1, 2, 3),   # OUT, INOUT, OUT_BY
+                "pnl": d.profit + d.swap + d.commission + getattr(d, "fee", 0.0),
+            })
+        return out
+
+    def pnl_since(self, symbol: str, magic: int, since) -> float:
+        """Bu botun (sembol+magic) `since`'ten beri gerceklesen + acik kar/zarari."""
+        realized = sum(d["pnl"] for d in self.deals(since)
+                       if d["magic"] == magic and d["symbol"] == symbol)
+        pos = self.position(symbol, magic)
+        return realized + (pos.profit if pos else 0.0)
+
     def equity(self) -> float:
         return float(mt5.account_info().equity)
 

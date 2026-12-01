@@ -63,7 +63,14 @@ class Bot:
         if trading_allowed and not trading_allowed():
             return "algo-trading-kapali"
 
-        if not self.guard.check(now.date(), b.equity()):
+        pnl_since = getattr(b, "pnl_since", None)
+        if pnl_since is not None:
+            day_start = datetime(now.year, now.month, now.day, tzinfo=timezone.utc)
+            ok = self.guard.check_own(now.date(), b.equity(),
+                                      pnl_since(cfg.symbol, cfg.magic, day_start))
+        else:
+            ok = self.guard.check(now.date(), b.equity())
+        if not ok:
             pos = b.position(cfg.symbol, cfg.magic)
             if pos:
                 log.warning("Gunluk zarar limiti! Pozisyon kapatiliyor.")

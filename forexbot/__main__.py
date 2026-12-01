@@ -52,6 +52,8 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--max-kayip", type=float, default=0.20, help="bu kadar toplam kayipta dur")
     sc.add_argument("--sembol", default="XAUUSD")
     sc.add_argument("--spread", type=float, default=0.30, help="backtest spread'i (fiyat cinsinden)")
+    rp = sub.add_parser("rapor", help="bot bazinda islem raporu")
+    rp.add_argument("--gun", type=int, default=7, help="son kac gun (varsayilan 7)")
     args = p.parse_args(argv)
 
     logging.basicConfig(
@@ -78,7 +80,13 @@ def main(argv: list[str] | None = None) -> int:
         logging.error("%s", e)
         return 2  # baslat.bat bunu gorunce yeniden denemez
     try:
-        if args.komut == "scalp":
+        if args.komut == "rapor":
+            from datetime import datetime, timedelta, timezone
+            from .report import build_report
+            since = datetime.now(timezone.utc) - timedelta(days=args.gun)
+            print(f"Son {args.gun} gun, bot bazinda:\n")
+            print(build_report(broker.deals(since), cfg))
+        elif args.komut == "scalp":
             from . import scalper
             from .research import Stats
             sym = args.sembol.upper()
