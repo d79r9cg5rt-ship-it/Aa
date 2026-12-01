@@ -9,7 +9,7 @@ import logging
 
 from .broker import Broker
 from .config import Config
-from .risk import position_size
+from .risk import cap_by_margin, position_size
 from .strategy import add_indicators, signal_at, stop_levels
 
 log = logging.getLogger(__name__)
@@ -36,6 +36,10 @@ def open_one(broker: Broker, cfg: Config, risk: float) -> str:
     equity = broker.equity()
     volume = position_size(equity, risk, abs(price - sl), spec.tick_size, spec.tick_value,
                            spec.vol_min, spec.vol_max, spec.vol_step)
+    capped = cap_by_margin(broker, cfg.symbol, side, volume, spec.vol_min, spec.vol_step)
+    if capped < volume:
+        log.warning("Lot %.2f -> %.2f (teminat siniri)", volume, capped)
+        volume = capped
     if volume <= 0:
         return "Lot hesabi 0 cikti (bakiye bu risk icin yetersiz); islem acilmadi."
     risk_money = abs(price - sl) / spec.tick_size * spec.tick_value * volume

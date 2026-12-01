@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from .broker import Broker
-from .risk import position_size
+from .risk import cap_by_margin, position_size
 
 log = logging.getLogger(__name__)
 
@@ -152,6 +152,10 @@ def run_live(
         equity = broker.equity()
         vol = position_size(equity, risk, abs(price - sl), spec.tick_size, spec.tick_value,
                             spec.vol_min, spec.vol_max, spec.vol_step)
+        capped = cap_by_margin(broker, symbol, side, vol, spec.vol_min, spec.vol_step)
+        if capped < vol:
+            log.warning("Lot %.2f -> %.2f (teminat siniri; gercek risk %%5'ten dusuk)", vol, capped)
+            vol = capped
         if vol <= 0:
             log.warning("Lot 0 cikti, islem yok")
             continue

@@ -105,6 +105,17 @@ class MT5Broker:
         tick = mt5.symbol_info_tick(symbol)
         return float(tick.ask - tick.bid)
 
+    def max_volume(self, symbol: str, side: Side, share: float = 0.5) -> float:
+        """Serbest teminatin `share` kadariyla acilabilecek en buyuk lot."""
+        tick = mt5.symbol_info_tick(symbol)
+        acc = mt5.account_info()
+        order_type = mt5.ORDER_TYPE_BUY if side == "BUY" else mt5.ORDER_TYPE_SELL
+        price = tick.ask if side == "BUY" else tick.bid
+        per_lot = mt5.order_calc_margin(order_type, symbol, 1.0, price)
+        if not per_lot or per_lot <= 0 or acc is None:
+            return float("inf")
+        return acc.margin_free * share / per_lot
+
     def equity(self) -> float:
         return float(mt5.account_info().equity)
 

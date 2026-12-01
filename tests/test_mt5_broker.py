@@ -29,6 +29,7 @@ def fake_mt5(trade_mode=0, init_ok=True):
         m.shutdowns += 1
     m.shutdown = shutdown
     m.symbol_select = lambda s, on: True
+    m.order_calc_margin = lambda t, s, v, price: 14_500.0 * v
     m.symbol_info = lambda s: NS(filling_mode=2, digits=5)
     m.symbol_info_tick = lambda s: NS(ask=1.10010, bid=1.10000)
 
@@ -97,3 +98,11 @@ def test_rejection_reason_is_logged_in_turkish(monkeypatch, caplog):
     m.order_send = lambda req: NS(retcode=10021)
     assert not b.open("XAUUSD", "SELL", 1.0, 3700, 3500, 7)
     assert "FIYAT YOK" in caplog.text
+
+
+def test_max_volume_uses_free_margin(monkeypatch):
+    m = fake_mt5()
+    monkeypatch.setattr(mt5_broker, "mt5", m)
+    b = MT5Broker()
+    m.account_info = lambda: NS(trade_mode=0, margin_free=100_000.0, trade_allowed=True)
+    assert b.max_volume("XAUUSD", "BUY") == pytest.approx(100_000 * 0.5 / 14_500)

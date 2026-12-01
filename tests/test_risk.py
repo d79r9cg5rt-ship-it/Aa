@@ -59,3 +59,13 @@ def test_cli_timeframe_override_is_validated(tmp_path, bars_factory):
     assert main(["--zaman", "m15", "backtest", str(csv)]) == 0
     with pytest.raises(ValueError):
         main(["--zaman", "H2", "backtest", str(csv)])
+
+
+def test_cap_by_margin():
+    from types import SimpleNamespace as NS
+    from forexbot.risk import cap_by_margin
+    b = NS(max_volume=lambda sym, side: 3.456)
+    assert cap_by_margin(b, "XAUUSD", "BUY", 20.0, 0.01, 0.01) == 3.45
+    assert cap_by_margin(b, "XAUUSD", "BUY", 1.0, 0.01, 0.01) == 1.0
+    assert cap_by_margin(NS(max_volume=lambda s, d: 0.001), "X", "BUY", 5, 0.01, 0.01) == 0.0
+    assert cap_by_margin(object(), "X", "BUY", 5, 0.01, 0.01) == 5

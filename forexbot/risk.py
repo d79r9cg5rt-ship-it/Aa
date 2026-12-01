@@ -57,3 +57,18 @@ class DailyLossGuard:
         self._day = date.fromisoformat(d["day"]) if d.get("day") else None
         self._start_equity = float(d.get("start_equity", 0.0))
         self.tripped = bool(d.get("tripped", False))
+
+
+def cap_by_margin(broker, symbol: str, side: str, volume: float, vol_min: float,
+                  vol_step: float) -> float:
+    """Lotu serbest teminatin yarisini asmayacak sekilde kirp (broker destekliyorsa)."""
+    fn = getattr(broker, "max_volume", None)
+    if fn is None:
+        return volume
+    cap = fn(symbol, side)
+    if volume <= cap:
+        return volume
+    lots = math.floor(cap / vol_step + 1e-9) * vol_step
+    decimals = max(0, -int(math.floor(math.log10(vol_step))))
+    lots = round(lots, decimals)
+    return lots if lots >= vol_min else 0.0
