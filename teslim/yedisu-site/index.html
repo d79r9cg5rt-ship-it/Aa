@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yedisu Aksu Kampüsü</title>
-<meta name="description" content="Özel Yedisu Mesleki ve Teknik Anadolu Lisesi, Aksu / Antalya. Elektronik Haberleşme ve Hemşire Yardımcılığı; 2015'ten bu yana on iki yurt dışı programı.">
+<meta name="description" content="Gelecek artık meslek liselerinde. Özel Yedisu Mesleki ve Teknik Anadolu Lisesi, Aksu / Antalya. Elektronik Haberleşme ve Hemşire Yardımcılığı; 2015'ten bu yana on iki yurt dışı programı.">
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -274,6 +274,11 @@ figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: v
   .trips .trip { grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: 10px; padding: .6rem 0; }
   .trips .trip time { grid-column: auto; font-size: var(--sc-t-sm); }
 }
+
+.photo--tall img { aspect-ratio: 4 / 5; object-fit: cover; object-position: center 38%; }
+.visit { margin-bottom: clamp(3rem, 7vw, 6rem); }
+.visit img { width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; object-position: center 45%; border-radius: 2px; box-shadow: var(--sc-e2); }
+@media (max-width: 760px) { .visit img { aspect-ratio: 4 / 3; } }
 </style>
 </head>
 <body>
@@ -303,7 +308,7 @@ figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: v
   <div class="wrap title__grid">
     <div>
       <img class="title__logo" src="assets/logo.png" alt="Yedisu Eğitim Kurumları" width="1123" height="450">
-      <h1 class="display d-xl">Mesleğini Aksu'da öğren, Avrupa'da uygula.</h1>
+      <h1 class="display d-xl">Gelecek artık meslek liselerinde.</h1>
       <p class="lede">Özel Yedisu Mesleki ve Teknik Anadolu Lisesi. İki meslek, dört yıl, on iki yurt dışı programı.</p>
     </div>
     <div class="pp-slot" id="slotTop" aria-hidden="true"></div>
@@ -322,9 +327,9 @@ figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: v
         <div><dt>12</dt><dd>yurt dışı programı</dd></div>
       </dl>
     </div>
-    <figure class="photo" data-sc-parallax="-0.9">
-      <img src="assets/okul-binasi.jpg" width="950" height="855" alt="Yedisu Eğitim Kurumları Aksu Kampüsü binası, mavi gökyüzü altında">
-      <figcaption>Aksu Kampüsü, Serik Caddesi.</figcaption>
+    <figure class="photo photo--tall" data-sc-parallax="-0.9">
+      <img src="assets/bina-dikey.jpg" width="900" height="1594" alt="Yedisu Eğitim Kurumları binası; girişte öğrenciler, üstte okul tabelası">
+      <figcaption>Aksu Kampüsü, okul girişi.</figcaption>
     </figure>
   </div>
 </section>
@@ -376,6 +381,10 @@ figcaption { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); margin-top: v
 
 <!-- KOLOFON · close -->
 <section id="on-kayit" class="g-navy colophon" data-chapter="·" data-chtitle="Ön kayıt">
+  <figure class="wrap visit">
+    <img src="assets/bina-yatay.jpg" width="1600" height="904" alt="Özel Yedisu Mesleki ve Teknik Anadolu Lisesi binasının önden görünümü, okul bahçesinde öğrenciler" loading="lazy">
+    <figcaption>Konak Mahallesi Serik Caddesi, Aksu. Okulumuzu ziyaret etmek için 0242 426 25 07.</figcaption>
+  </figure>
   <div class="wrap colo">
     <div>
       <h2 class="display d-lg">Ön kayıt.</h2>
