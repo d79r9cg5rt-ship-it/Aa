@@ -1,0 +1,34 @@
+TESLİM BELGESİ
+Yedisu Eğitim Kurumları · Aksu Kampüsü yeni tanıtım sitesi
+Tarih: 30 Kasım 2026
+
+TESLİM EDİLENLER
+  [x] Tek sayfalık tanıtım sitesi: kapak, Okul, Elektronik Haberleşme,
+      Hemşire Yardımcılığı, Avrupa (12 yurt dışı programı ve öğrenci pasaportu),
+      Ön kayıt. Bilgisayar ve telefon uyumlu.
+  [x] Ön kayıt formu: başvuruyu okulun e-posta adresine gönderir (basvuru.php).
+      Bölüm sayfasında "Bu bölümle ilgileniyorum" seçimi forma taşınır.
+  [x] KVKK aydınlatma metni taslağı (kvkk.html).
+  [x] Kurulum notu (KURULUM-NOTU.txt).
+  [x] Önizleme bağlantısı (okul yönetimine gösterim için).
+
+KAYNAKLAR
+  Tüm metin ve rakamlar okulun mevcut sitesinden alınmıştır. Fotoğraflar
+  okulun kendi fotoğraflarıdır. Yapay görsel kullanılmamıştır.
+
+TESLİMDEN SONRA KİM NE YAPACAK
+  Okul yönetimi
+    [ ] Siteyi önizleme bağlantısından inceleyip onaylamak
+    [ ] KVKK metnini hukuk danışmanıyla onaylamak
+    [ ] Adresi (145/1 / 285) ve Portekiz programının yılını doğrulamak
+    [ ] Fotoğraflardaki öğrenciler için kullanım iznini teyit etmek
+  Web sorumlusu / hosting firması
+    [ ] Mevcut sitenin yedeğini almak
+    [ ] Dosyaları önce /yeni/ klasörüne yükleyip test etmek
+    [ ] Formdan deneme başvurusu gönderip e-postanın geldiğini doğrulamak
+    [ ] Onaydan sonra ana sayfa yapmak (KURULUM-NOTU.txt, madde 4)
+
+KAPSAM DIŞI
+  Alan adı ve hosting, WordPress yönetim paneline entegrasyon, ziyaretçi
+  istatistikleri (Google Analytics) ve düzenli bakım bu teslimin içinde değildir.
+  Yeni haberler WordPress tarafında yayınlanmaya devam eder.

@@ -1,0 +1,57 @@
+YEDİSU AKSU KAMPÜSÜ · YENİ TANITIM SİTESİ
+Kurulum notu (okulun web sorumlusu / hosting firması için)
+
+1. İÇERİK
+   index.html        Sayfanın kendisi
+   kvkk.html         KVKK aydınlatma metni (TASLAK, onay gerekir)
+   basvuru.php       Ön kayıt formunu okulun e-postasına gönderen betik
+   scrollcraft.js    Kaydırma animasyonları
+   scrollcraft.css   Temel stil
+   assets/           Logo ve fotoğraflar
+   Veritabanı gerekmez. basvuru.php için sunucuda PHP 7.4 veya üstü yeterlidir
+   (WordPress çalışan her sunucuda vardır).
+
+2. ÖNCE DENEME
+   - Mevcut sitenin yedeğini alın.
+   - Hosting panelinden (cPanel > Dosya Yöneticisi) veya FTP ile sitenin ana
+     klasöründe (genellikle public_html) "yeni" adlı bir klasör açın ve bu
+     ZIP'in içindekileri klasör yapısını bozmadan oraya yükleyin.
+   - https://yedisumtal.yedisuokullari.k12.tr/yeni/ adresini bilgisayarda ve
+     telefonda açın.
+   - Formu kendi bilgilerinizle bir kez doldurun. "Başvurunuz okula iletildi"
+     yazmalı ve 99955396@meb.k12.tr adresine e-posta gelmelidir.
+     Gelmezse istenmeyen (spam) klasörüne bakın; ardından 3. maddeye geçin.
+
+3. FORM E-POSTASI AYARI (basvuru.php dosyasının başında)
+   ALICI     Başvuruların gideceği adres. Şu an 99955396@meb.k12.tr.
+   GONDEREN  Sunucunun kendi alan adından bir adres olmalıdır
+             (ör. no-reply@yedisuokullari.k12.tr). Hosting panelinde bu adresi
+             açmak ve alan adının SPF kaydında sunucuya izin vermek, e-postaların
+             spam'e düşmesini önler.
+   Sunucuda PHP mail() kapalıysa form çalışmaz; bu durumda sayfa veliye
+   "henüz gönderilmedi" der ve e-posta ile gönderme / metni kopyalama seçeneği
+   sunar. Kalıcı çözüm için hosting firmasından mail() veya SMTP desteği isteyin.
+   Betik başvuruları sunucuda saklamaz; aynı IP'den dakikada bir başvuruya izin
+   verir ve basit bir bot tuzağı içerir.
+
+4. ANA SAYFA YAPMAK (okul yönetimi onayladıktan sonra)
+   Seçenek A: Dosyaları ana klasöre koyun. Çoğu sunucuda index.html,
+              WordPress'in index.php dosyasından önce açılır; WordPress'in diğer
+              sayfaları (haberler, galeri vb.) çalışmaya devam eder.
+              Geri almak için sadece index.html silinir.
+              Sunucu ayarında (DirectoryIndex) index.php önce geliyorsa
+              index.html açılmaz; bu durumda hosting ayarı gerekir.
+   Seçenek B: Tasarımı WordPress temasına bir sayfa şablonu olarak eklemek.
+
+5. YAYINDAN ÖNCE OKUL YÖNETİMİNİN ONAYLAMASI GEREKENLER
+   - kvkk.html taslaktır: okul yönetimi ve hukuk danışmanı kontrol etmeli,
+     ardından sayfanın üstündeki "Taslak metindir" kutusu silinmelidir.
+   - Adres: sitede No:145/1 kullanıldı (eski sitede bazı sayfalarda No:285 yazıyor).
+   - Portekiz (Leiria ve Porto) programının yılı eski sitede yazmıyor;
+     yeni sitede "Son dönem" olarak geçiyor.
+   - Fotoğraflarda görünen öğrenciler için kullanım izni.
+
+6. METİN DEĞİŞİKLİĞİ
+   Tüm yazılar index.html içindedir. Yurt dışı programları listesi aynı dosyanın
+   sonundaki TRIPS listesindedir (yıl, şehir, ülke). Yazı tipleri Google
+   Fonts'tan yüklenir.
